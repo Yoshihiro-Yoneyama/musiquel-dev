@@ -31,18 +31,23 @@ updates:
       time: "09:00"
       timezone: "Europe/Paris"
     rebase-strategy: "disabled" # CIの実行時間削減のため
-    # web/package-lock.json を共有するため、npmの更新は別々のPRにすると互いにコンフリクトする
+    # web/package.json と package-lock.json を共有するため、npmの更新は別々のPRにすると互いにコンフリクトする。
+    # そのためマイナー・パッチ更新は Storybook も含めて1つのPRにまとめる。
+    # グループは上から順に判定され、最初に一致したグループに入る。
     groups:
-      # storybook 本体と周辺パッケージは peer 依存で同じ版を要求し合うため、メジャー版も含めて一緒に上げる
-      storybook:
-        patterns:
-          - "storybook"
-          - "@storybook/*"
-          - "eslint-plugin-storybook"
-          - "@chromatic-com/storybook"
       npm-minor-patch:
         patterns:
           - "*"
         update-types:
           - "minor"
           - "patch"
+      # メジャー更新は原則として個別のPRにする（CIが落ちたときに原因を切り分けやすくするため）。
+      # ただし storybook 本体と周辺パッケージは peer 依存で同じ版を要求し合うため、メジャー更新も一緒に上げる
+      storybook-major:
+        patterns:
+          - "storybook"
+          - "@storybook/*"
+          - "eslint-plugin-storybook"
+          - "@chromatic-com/storybook"
+        update-types:
+          - "major"
