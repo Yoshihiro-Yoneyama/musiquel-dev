@@ -9,10 +9,6 @@ export const form = {
   dialog: style([formBase, { gap: vars.space["6"] }]),
 };
 
-export const dialogActions = style({ display: "flex", justifyContent: "center", gap: vars.space["5"] });
-
-export const dialogButton = style({ width: "185px" });
-
 export const fields = style({ display: "flex", flexDirection: "column", gap: vars.space["5"], width: "100%" });
 
 export const narrow = style({ width: "271px", maxWidth: "100%" });

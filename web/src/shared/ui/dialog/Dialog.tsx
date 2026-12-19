@@ -38,3 +38,8 @@ export function Dialog({ open, title, onClose, layout = "form", children }: Dial
     </dialog>
   );
 }
+
+/** ポップアップの下に並べるボタン。キャンセルを先、実行を後に置く */
+export function DialogActions({ children }: { children: ReactNode }) {
+  return <div className={styles.actions}>{children}</div>;
+}

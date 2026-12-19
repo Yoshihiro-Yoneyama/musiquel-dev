@@ -6,5 +6,7 @@ export const routes = {
   createRecruitment: "/collab/recruitment",
   confirmRecruitment: "/collab/recruitment/confirm",
   myApplications: "/applications",
+  myRecruitments: "/recruitments/mine",
   applyRecruitment: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/apply`,
+  recruitmentApplicants: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/applicants`,
 } as const;

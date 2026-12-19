@@ -6,6 +6,7 @@ import { INSTRUMENTS, instrumentLabels } from "@/entities/recruitment";
 import { HttpError, NetworkError } from "@/shared/api";
 import { toFieldErrors, type FieldErrors } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
+import { DialogActions } from "@/shared/ui/dialog";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { Field } from "@/shared/ui/field";
@@ -106,14 +107,14 @@ export function ProfileForm(props: ProfileFormProps) {
           登録する
         </Button>
       ) : (
-        <div className={styles.dialogActions}>
-          <Button variant="secondary" size="small" className={styles.dialogButton} onClick={props.onCancel} disabled={isPending}>
+        <DialogActions>
+          <Button variant="secondary" size="small" onClick={props.onCancel} disabled={isPending}>
             キャンセル
           </Button>
-          <Button type="submit" size="small" className={styles.dialogButton} loading={isPending}>
+          <Button type="submit" size="small" loading={isPending}>
             保存する
           </Button>
-        </div>
+        </DialogActions>
       )}
     </form>
   );

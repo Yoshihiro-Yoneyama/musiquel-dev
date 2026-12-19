@@ -1,4 +1,4 @@
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
 import { vars } from "../theme";
 
 // 値は Figma の Popup（530:7309）、プロフィールの編集（Component 9、580:7635）、削除の確認（Delete Confirmed、530:7268）に合わせる
@@ -50,3 +50,8 @@ export const close = style({
     "&:focus-visible": { outline: `2px solid ${vars.color.textStrong}`, outlineOffset: "2px", borderRadius: vars.radius.small },
   },
 });
+
+// Figma の Popup の下のボタンの並び（キャンセルと実行）
+export const actions = style({ display: "flex", justifyContent: "center", gap: vars.space["5"] });
+
+globalStyle(`${actions} > button`, { width: "185px" });

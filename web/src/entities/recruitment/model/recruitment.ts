@@ -100,3 +100,31 @@ export type RecruitmentListItem = {
   /** 自分が承認待ちか参加中の応募をしているか */
   applied: boolean;
 };
+
+export type RecruitmentStatus = "OPEN" | "CLOSE";
+
+export type RecruitedPart = { instrument: Instrument; approved: number; capacity: number };
+
+export type MyRecruitment = {
+  id: string;
+  name: string;
+  songTitle: string;
+  artist: string;
+  status: RecruitmentStatus;
+  deadline: Date;
+  parts: RecruitedPart[];
+  pendingCount: number;
+};
+
+export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type Applicant = {
+  applicationId: string;
+  /** プロフィールを登録していなければ null */
+  name: string | null;
+  instrument: Instrument;
+  /** プロフィールを登録していないか、生まれた年を公開していなければ null */
+  generation: Generation | null;
+  appliedAt: Date;
+  status: ApplicationStatus;
+};

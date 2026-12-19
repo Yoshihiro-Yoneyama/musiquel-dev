@@ -21,6 +21,7 @@ const rejectedMessages: Record<ApplyErrorCode, string> = {
   OWN_RECRUITMENT: "自分の募集には応募できません。",
   INSTRUMENT_NOT_RECRUITED: "選んだ楽器は、この募集では募集していません。",
   ALREADY_APPLIED: "この募集にはすでに応募しています。",
+  PART_FILLED: "選んだ楽器は、もう参加する人が決まりました。",
 };
 
 type Loaded = { state: "loading" } | { state: "loaded"; recruitment: RecruitmentListItem | null } | { state: "error" };
