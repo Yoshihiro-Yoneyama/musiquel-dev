@@ -24,3 +24,13 @@ export class NetworkError extends Error {
     this.name = "NetworkError";
   }
 }
+
+/** API が返した `{ error }` のコードのうち、codes にあるものを返す。ほかのコードや JSON でない本文なら undefined */
+export function readErrorCode<Code extends string>(error: HttpError, codes: readonly Code[]): Code | undefined {
+  try {
+    const code: unknown = (JSON.parse(error.body) as { error?: unknown }).error;
+    return codes.find((known) => known === code);
+  } catch {
+    return undefined;
+  }
+}

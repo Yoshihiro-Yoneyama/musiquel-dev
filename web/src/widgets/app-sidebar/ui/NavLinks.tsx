@@ -12,7 +12,10 @@ type NavItem = { href: string; label: string; icon?: IconName };
  * メニューの項目。Figma にある通知・トークルーム・下書き一覧・ブックマーク・プロフィールは、
  * 画面ができたものからここに足す
  */
-const items: readonly NavItem[] = [{ href: routes.myApplications, label: "参加バンド一覧" }];
+const items: readonly NavItem[] = [
+  { href: routes.myApplications, label: "参加バンド一覧" },
+  { href: routes.myRecruitments, label: "自分の募集" },
+];
 
 export function NavLinks() {
   const pathname = usePathname();

@@ -8,12 +8,13 @@ import { routes } from "@/shared/config";
 import { formatJstDate } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
-import { Dialog } from "@/shared/ui/dialog";
+import { Dialog, DialogActions } from "@/shared/ui/dialog";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { Icon } from "@/shared/ui/icon";
 import { PageTitle } from "@/shared/ui/page-title";
 import { TextInput } from "@/shared/ui/text-input";
 import { cancelApplication, fetchMyApplications, type MyApplication, type MyApplicationStatus } from "../api/myApplications";
+import { listTable } from "@/shared/ui/list-table";
 import * as styles from "./MyApplications.css";
 
 const statusLabels: Record<MyApplicationStatus, string> = {
@@ -143,18 +144,18 @@ export function MyApplications() {
         </div>
       </div>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      {applications && applications.length === 0 && <p className={styles.message}>応募はまだありません</p>}
-      {applications && applications.length > 0 && visible.length === 0 && <p className={styles.message}>条件に合う応募はありません</p>}
+      {applications && applications.length === 0 && <p className={listTable.message}>応募はまだありません</p>}
+      {applications && applications.length > 0 && visible.length === 0 && <p className={listTable.message}>条件に合う応募はありません</p>}
       {visible.length > 0 && (
-        <div className={styles.tableScroll}>
+        <div className={listTable.scroll}>
           <table className={styles.table} aria-label="応募の一覧">
             <thead>
               <tr>
-                <th scope="col" className={styles.headerCell}>
+                <th scope="col" className={listTable.headerCell}>
                   <Checkbox aria-label="承認待の応募をすべて選ぶ" checked={allSelected} disabled={cancellable.length === 0} onChange={toggleAll} />
                 </th>
                 {["コラボ名", "状況", "応募楽器", "歌手名", "曲名", "日付", "リーダー"].map((label) => (
-                  <th key={label} scope="col" className={styles.headerCell}>
+                  <th key={label} scope="col" className={listTable.headerCell}>
                     {label}
                   </th>
                 ))}
@@ -185,14 +186,14 @@ export function MyApplications() {
         </div>
       )}
       <Dialog open={confirming} title="削除しても良いですか" layout="confirm" onClose={() => setConfirming(false)}>
-        <div className={styles.dialogActions}>
-          <Button variant="secondary" size="small" className={styles.dialogButton} onClick={() => setConfirming(false)} disabled={isDeleting}>
+        <DialogActions>
+          <Button variant="secondary" size="small" onClick={() => setConfirming(false)} disabled={isDeleting}>
             キャンセル
           </Button>
-          <Button size="small" className={styles.dialogButton} onClick={deleteSelected} loading={isDeleting}>
+          <Button size="small" onClick={deleteSelected} loading={isDeleting}>
             削除する
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
     </div>
   );

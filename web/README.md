@@ -57,10 +57,10 @@ flowchart LR
 
 | レイヤー | スライス | 内容 |
 |---|---|---|
-| pages | `home` / `login` / `create-recruitment` / `confirm-recruitment` | 各画面。ログインのフォームと API 呼び出しは login 画面でしか使わないので `pages/login` に置いている |
+| pages | `home` / `login` / `register-profile` / `create-recruitment` / `confirm-recruitment` / `apply-recruitment` / `my-applications` / `my-recruitments` / `recruitment-applicants` | 各画面。ログインのフォームと API 呼び出しは login 画面でしか使わないので `pages/login` に置いている。承認・お断りの API と確認のポップアップも、応募者一覧でしか使わないので `pages/recruitment-applicants` に置いている |
 | widgets | `app-sidebar` | ログイン後の画面のサイドメニュー（ログアウトを含む） |
-| features | `create-recruitment` | 募集の入力・確認・作成（入力画面と確認画面の 2 つで使う） |
-| entities | `recruitment` | 募集の型・列挙値と表示名・作成 API・内容の表示 |
+| features | `create-recruitment` / `save-profile` | 募集の入力・確認・作成（入力画面と確認画面の 2 つで使う）、プロフィールの入力と保存（登録の画面とサイドメニューの 2 つで使う） |
+| entities | `recruitment` / `player` | 募集の型・列挙値と表示名・作成と読み取りの API・内容とパートごとの人数の表示、ログイン中の利用者とプロフィールの API |
 | shared | `api` / `config` / `lib` / `ui` | HTTP クライアントと CSRF トークン、URL と環境変数、日付やフォームの補助関数、UI キットとテーマ |
 
 ## ルール

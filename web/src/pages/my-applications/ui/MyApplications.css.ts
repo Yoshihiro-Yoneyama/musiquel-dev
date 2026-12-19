@@ -1,4 +1,5 @@
 import { style, styleVariants } from "@vanilla-extract/css";
+import { listTable } from "@/shared/ui/list-table";
 import { vars } from "@/shared/ui/theme";
 
 // 値は Figma の応募中/参加バンド一覧（Colab List、454:4752）と、その Filter Menu・Table に合わせる
@@ -42,50 +43,21 @@ export const tab = style({
   },
 });
 
-export const tableScroll = style({ overflowX: "auto" });
+export const table = style([listTable.table, { minWidth: "1138px" }]);
 
-export const table = style({ minWidth: "1138px", width: "100%", borderCollapse: "separate", borderSpacing: `0 ${vars.space["2"]}` });
+const cell = style([listTable.cell, { overflow: "hidden", textOverflow: "ellipsis", maxWidth: "200px" }]);
 
-export const headerCell = style({
-  padding: `0 ${vars.space["2"]}`,
-  fontSize: "12px",
-  fontWeight: vars.font.weightRegular,
-  lineHeight: "18px",
-  color: vars.color.text,
-  textAlign: "left",
-  whiteSpace: "nowrap",
-});
-
-const cell = style({
-  height: "56px",
-  padding: `0 ${vars.space["2"]}`,
-  backgroundColor: vars.color.surface,
-  fontSize: vars.font.size14,
-  lineHeight: "21px",
-  color: vars.color.text,
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  maxWidth: "200px",
-});
-
-export const checkCell = style([cell, { width: "40px", paddingLeft: "17px", borderRadius: `${vars.radius.small} 0 0 ${vars.radius.small}` }]);
+export const checkCell = style([cell, listTable.firstCell, { width: "40px", paddingLeft: "17px" }]);
 
 export const nameCell = style([cell, { fontWeight: vars.font.weightBold }]);
 
 export const textCell = cell;
 
-export const lastCell = style([cell, { borderRadius: `0 ${vars.radius.small} ${vars.radius.small} 0` }]);
+export const lastCell = style([cell, listTable.lastCell]);
 
 export const statusCell = styleVariants({
-  PENDING: [cell, { width: "109px", padding: 0, textAlign: "center", backgroundColor: vars.color.accentRedHover }],
-  APPROVED: [cell, { width: "109px", padding: 0, textAlign: "center", backgroundColor: vars.color.gradientStart, fontWeight: vars.font.weightBold }],
-  REJECTED: [cell, { width: "109px", padding: 0, textAlign: "center", backgroundColor: vars.color.normal }],
-  ENDED: [cell, { width: "109px", padding: 0, textAlign: "center", backgroundColor: vars.color.surfaceRaised }],
+  PENDING: [listTable.statusCell, { backgroundColor: vars.color.accentRedHover }],
+  APPROVED: [listTable.statusCell, { backgroundColor: vars.color.gradientStart, fontWeight: vars.font.weightBold }],
+  REJECTED: [listTable.statusCell, { backgroundColor: vars.color.normal }],
+  ENDED: [listTable.statusCell, { backgroundColor: vars.color.surfaceRaised }],
 });
-
-export const message = style({ margin: `${vars.space["5"]} 0`, color: vars.color.text });
-
-export const dialogActions = style({ display: "flex", justifyContent: "center", gap: vars.space["5"] });
-
-export const dialogButton = style({ width: "185px" });
