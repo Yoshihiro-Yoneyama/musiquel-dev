@@ -33,6 +33,8 @@ sealed interface ApplyError {
 
   data object InstrumentNotRecruited : ApplyError
 
+  data object PartFilled : ApplyError
+
   /** 同じ募集に、承認待ちか参加中の応募がすでにある */
   data object AlreadyApplied : ApplyError
 }
@@ -42,4 +44,16 @@ sealed interface CancelApplicationError {
   data object NotFound : CancelApplicationError
 
   data object NotPending : CancelApplicationError
+}
+
+sealed interface DecideApplicationError {
+  data object NotFound : DecideApplicationError
+
+  data object NotOwner : DecideApplicationError
+
+  data object NotPending : DecideApplicationError
+
+  data object RecruitmentClosed : DecideApplicationError
+
+  data object PartFilled : DecideApplicationError
 }

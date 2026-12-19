@@ -67,8 +67,8 @@ class MyApplicationsQueryServiceImpl(private val dsl: DSLContext, private val cl
           status =
           when {
             status == ApplicationStatus.REJECTED -> MyApplicationStatus.REJECTED
-            ended -> MyApplicationStatus.ENDED
             status == ApplicationStatus.APPROVED -> MyApplicationStatus.APPROVED
+            ended -> MyApplicationStatus.ENDED
             else -> MyApplicationStatus.PENDING
           },
           appliedAt = it.get(A.APPLIED_AT, Instant::class.java),

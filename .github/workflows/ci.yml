@@ -88,7 +88,7 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           install_args: java
-      # バージョンとハッシュは formal/recruitment-paging/check.sh が確かめる
+      # バージョンとハッシュは formal/*/check.sh が確かめる
       - uses: actions/cache@v6
         with:
           path: ~/.cache/musiqul-formal
@@ -98,3 +98,4 @@ jobs:
           mkdir -p ~/.cache/musiqul-formal
           test -f ~/.cache/musiqul-formal/tla2tools-1.7.4.jar || curl -fL -o ~/.cache/musiqul-formal/tla2tools-1.7.4.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
       - run: ./formal/recruitment-paging/check.sh
+      - run: ./formal/application-approval/check.sh

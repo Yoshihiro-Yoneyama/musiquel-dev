@@ -66,6 +66,21 @@ class RecruitmentRepositoryImpl(
     )
   }
 
+  override fun findByIdForShare(recruitmentId: RecruitmentId): Either<NotFound, Recruitment> {
+    lockRow(recruitmentId).forShare().fetchOne()
+    return findById(recruitmentId)
+  }
+
+  override fun findByIdForUpdate(recruitmentId: RecruitmentId): Either<NotFound, Recruitment> {
+    lockRow(recruitmentId).forUpdate().fetchOne()
+    return findById(recruitmentId)
+  }
+
+  private fun lockRow(recruitmentId: RecruitmentId) = dsl
+    .select(RECRUITMENT.RECRUITMENT_ID)
+    .from(RECRUITMENT)
+    .where(RECRUITMENT.RECRUITMENT_ID.eq(recruitmentId.value))
+
   override fun findById(recruitmentId: RecruitmentId): Either<NotFound, Recruitment> {
     val id = recruitmentId.value
     val row =

@@ -1,8 +1,10 @@
 package msq.musiqulapi.presentation.command.collab.application
 
+import arrow.core.Either
 import msq.musiqulapi.application.command.collab.application.ApplicationCommandService
 import msq.musiqulapi.domain.model.collab.application.ApplyError
 import msq.musiqulapi.domain.model.collab.application.CancelApplicationError
+import msq.musiqulapi.domain.model.collab.application.DecideApplicationError
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.presentation.auth.playerId
 import org.springframework.http.HttpStatus
@@ -38,6 +40,8 @@ class ApplicationController(private val service: ApplicationCommandService) {
               HttpStatus.BAD_REQUEST to
                 "INSTRUMENT_NOT_RECRUITED"
 
+            ApplyError.PartFilled -> HttpStatus.CONFLICT to "PART_FILLED"
+
             ApplyError.AlreadyApplied -> HttpStatus.CONFLICT to "ALREADY_APPLIED"
           }
         ResponseEntity.status(status).body(ErrorResponse(code))
@@ -59,6 +63,33 @@ class ApplicationController(private val service: ApplicationCommandService) {
       },
       { ResponseEntity.noContent().build() },
     )
+
+  @PostMapping("/api/applications/{applicationId}/approval")
+  fun approve(@PathVariable applicationId: UUID, principal: Principal): ResponseEntity<Any> =
+    service.approve(applicationId, principal.playerId()).toResponse()
+
+  @PostMapping("/api/applications/{applicationId}/rejection")
+  fun reject(@PathVariable applicationId: UUID, principal: Principal): ResponseEntity<Any> =
+    service.reject(applicationId, principal.playerId()).toResponse()
+
+  private fun Either<DecideApplicationError, Unit>.toResponse(): ResponseEntity<Any> = fold(
+    { error ->
+      val code =
+        when (error) {
+          DecideApplicationError.NotFound,
+          DecideApplicationError.NotOwner,
+          -> return@fold ResponseEntity.notFound().build()
+
+          DecideApplicationError.NotPending -> "NOT_PENDING"
+
+          DecideApplicationError.RecruitmentClosed -> "RECRUITMENT_CLOSED"
+
+          DecideApplicationError.PartFilled -> "PART_FILLED"
+        }
+      ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse(code))
+    },
+    { ResponseEntity.noContent().build() },
+  )
 }
 
 data class ApplyRequest(val instrument: Instrument)

@@ -9,6 +9,7 @@ import msq.musiqulapi.domain.model.player.PlayerId
 import msq.musiqulapi.domain.model.util.Instrument
 import nu.studer.sample.enums.ApplicationStatusType
 import nu.studer.sample.enums.InstrumentType
+import nu.studer.sample.tables.records.ApplicationRecord
 import nu.studer.sample.tables.references.APPLICATION
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
@@ -21,16 +22,36 @@ class ApplicationRepositoryImpl(private val dsl: DSLContext) : ApplicationReposi
     .selectFrom(APPLICATION)
     .where(APPLICATION.APPLICATION_ID.eq(id.value))
     .fetchOne()
-    ?.let {
-      Application.reconstruct(
-        id = id,
-        recruitmentId = RecruitmentId.from(it.recruitmentId!!),
-        applicant = PlayerId.from(it.applicantId!!),
-        instrument = Instrument.valueOf(it.instrument!!.name),
-        status = ApplicationStatus.valueOf(it.status!!.name),
-        appliedAt = it.appliedAt!!.toInstant(),
-      )
-    }
+    ?.let(::toApplication)
+
+  override fun findPending(
+    recruitmentId: RecruitmentId,
+    instrument: Instrument,
+  ): List<Application> = dsl
+    .selectFrom(APPLICATION)
+    .where(APPLICATION.RECRUITMENT_ID.eq(recruitmentId.value))
+    .and(APPLICATION.INSTRUMENT.eq(InstrumentType.valueOf(instrument.name)))
+    .and(APPLICATION.STATUS.eq(ApplicationStatusType.PENDING))
+    .fetch()
+    .map(::toApplication)
+
+  override fun countApprovedByInstrument(recruitmentId: RecruitmentId): Map<Instrument, Int> = dsl
+    .select(APPLICATION.INSTRUMENT, DSL.count())
+    .from(APPLICATION)
+    .where(APPLICATION.RECRUITMENT_ID.eq(recruitmentId.value))
+    .and(APPLICATION.STATUS.eq(ApplicationStatusType.APPROVED))
+    .groupBy(APPLICATION.INSTRUMENT)
+    .fetch()
+    .associate { Instrument.valueOf(it.value1()!!.name) to it.value2() }
+
+  private fun toApplication(record: ApplicationRecord): Application = Application.reconstruct(
+    id = ApplicationId.from(record.applicationId!!),
+    recruitmentId = RecruitmentId.from(record.recruitmentId!!),
+    applicant = PlayerId.from(record.applicantId!!),
+    instrument = Instrument.valueOf(record.instrument!!.name),
+    status = ApplicationStatus.valueOf(record.status!!.name),
+    appliedAt = record.appliedAt!!.toInstant(),
+  )
 
   override fun existsPendingOrApproved(recruitmentId: RecruitmentId, applicant: PlayerId): Boolean =
     dsl.fetchExists(
@@ -54,14 +75,13 @@ class ApplicationRepositoryImpl(private val dsl: DSLContext) : ApplicationReposi
     .onConflictDoNothing()
     .execute() == 1
 
-  override fun save(application: Application) {
-    dsl
-      .update(APPLICATION)
-      .set(APPLICATION.STATUS, ApplicationStatusType.valueOf(application.status.name))
-      .set(APPLICATION.UPDATED_AT, DSL.currentLocalDateTime())
-      .where(APPLICATION.APPLICATION_ID.eq(application.id.value))
-      .execute()
-  }
+  override fun updateIfStatus(application: Application, expected: ApplicationStatus): Boolean = dsl
+    .update(APPLICATION)
+    .set(APPLICATION.STATUS, ApplicationStatusType.valueOf(application.status.name))
+    .set(APPLICATION.UPDATED_AT, DSL.currentLocalDateTime())
+    .where(APPLICATION.APPLICATION_ID.eq(application.id.value))
+    .and(APPLICATION.STATUS.eq(ApplicationStatusType.valueOf(expected.name)))
+    .execute() == 1
 
   companion object {
     private val ACTIVE_STATUSES =

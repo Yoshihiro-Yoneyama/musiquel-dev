@@ -1,5 +1,6 @@
 package msq.musiqulapi.application.query.colab.application
 
+import msq.musiqulapi.domain.model.collab.application.ApplicationStatus
 import msq.musiqulapi.domain.model.util.Instrument
 import java.time.Instant
 import java.util.UUID
@@ -12,6 +13,8 @@ interface ApplicationForListRepository {
     instrument: String,
     appliedAt: Instant,
   )
+
+  fun updateStatus(id: UUID, status: ApplicationStatus)
 
   fun delete(id: UUID)
 }
@@ -39,6 +42,6 @@ enum class MyApplicationStatus {
   APPROVED,
   REJECTED,
 
-  /** 募集が締め切られた（お断りされた応募は REJECTED のまま） */
+  /** 承認待ちのまま募集が締め切られた */
   ENDED,
 }
