@@ -28,6 +28,14 @@ class ApplicationForListRepositoryImpl(private val dsl: DSLContext) : Applicatio
       .execute()
   }
 
+  override fun updateStatus(id: UUID, status: ApplicationStatus) {
+    dsl
+      .update(A.TABLE)
+      .set(A.STATUS, status.name)
+      .where(A.APPLICATION_ID.eq(id))
+      .execute()
+  }
+
   override fun delete(id: UUID) {
     dsl.deleteFrom(A.TABLE).where(A.APPLICATION_ID.eq(id)).execute()
   }

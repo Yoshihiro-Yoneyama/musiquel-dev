@@ -13,6 +13,7 @@ import msq.musiqulapi.application.query.colab.collab_for_search.SearchRecruitmen
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.collab.application.ApplyError
 import msq.musiqulapi.domain.model.collab.application.CancelApplicationError
+import msq.musiqulapi.domain.model.collab.application.DecideApplicationError
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentClosedEvent
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentId
 import msq.musiqulapi.domain.model.util.Instrument
@@ -26,6 +27,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 class ApplicationCommandServiceTest : DatabaseTest() {
   @Autowired lateinit var sut: ApplicationCommandService
@@ -136,5 +139,104 @@ class ApplicationCommandServiceTest : DatabaseTest() {
       ApplyError.RecruitmentNotOpen,
       sut.apply(recruitment, newPlayer(), Instrument.DRUM).leftOrNull(),
     )
+  }
+
+  private fun statusOf(application: UUID): String = dsl.fetchValue(
+    "select status::text from musiqul_command.application where application_id = ?",
+    application,
+  ) as String
+
+  private fun recruitmentStatusOf(recruitment: UUID): String = dsl.fetchValue(
+    "select status::text from musiqul_command.recruitment where recruitment_id = ?",
+    recruitment,
+  ) as String
+
+  @Test
+  fun 募集人数まで承認すると残りの承認待ちはお断りになり募集が締まる() {
+    val owner = newPlayer()
+    val recruitment = recruit(owner)
+    val applicants = List(3) { newPlayer() }
+    val ids = applicants.map { sut.apply(recruitment, it, Instrument.DRUM).getOrNull()!! }
+
+    assertNull(sut.approve(ids[0], owner).leftOrNull())
+    assertEquals("OPEN", recruitmentStatusOf(recruitment))
+    assertNull(sut.approve(ids[1], owner).leftOrNull())
+
+    assertEquals(listOf("APPROVED", "APPROVED", "REJECTED"), ids.map(::statusOf))
+    assertEquals("CLOSE", recruitmentStatusOf(recruitment))
+    assertEquals(MyApplicationStatus.APPROVED, myApplications.list(applicants[0]).single().status)
+    assertEquals(MyApplicationStatus.REJECTED, myApplications.list(applicants[2]).single().status)
+    assertNull(searchRecruitments.findOpenNow(recruitment, newPlayer()))
+  }
+
+  @Test
+  fun 承認で埋まった楽器には応募できない() {
+    val owner = newPlayer()
+    val recruitment =
+      recruitCommandService
+        .recruit(
+          RecruitCommandInput(
+            owner = owner,
+            ownerInstruments = emptyList(),
+            songTitle = "曲",
+            artist = "",
+            name = "コラボ",
+            genre = emptyList(),
+            deadline = Instant.now().plus(7, ChronoUnit.DAYS),
+            generations = emptySet(),
+            requiredGenders = emptySet(),
+            recruitedInstruments = mapOf(InstrumentType.DRUM to 1, InstrumentType.GUITAR to 1),
+            memo = "",
+          ),
+        ).id
+    val id = sut.apply(recruitment, newPlayer(), Instrument.DRUM).getOrNull()!!
+    sut.approve(id, owner)
+
+    assertEquals(
+      ApplyError.PartFilled,
+      sut.apply(recruitment, newPlayer(), Instrument.DRUM).leftOrNull(),
+    )
+    assertNull(sut.apply(recruitment, newPlayer(), Instrument.GUITAR).leftOrNull())
+    assertEquals("OPEN", recruitmentStatusOf(recruitment))
+  }
+
+  @Test
+  fun 承認とお断りは募集した本人の承認待ちの応募にだけできる() {
+    val owner = newPlayer()
+    val recruitment = recruit(owner)
+    val applicant = newPlayer()
+    val id = sut.apply(recruitment, applicant, Instrument.DRUM).getOrNull()!!
+
+    assertEquals(DecideApplicationError.NotOwner, sut.approve(id, applicant).leftOrNull())
+    assertEquals(DecideApplicationError.NotFound, sut.reject(UUID.randomUUID(), owner).leftOrNull())
+    assertNull(sut.reject(id, owner).leftOrNull())
+    assertEquals(MyApplicationStatus.REJECTED, myApplications.list(applicant).single().status)
+    assertEquals(DecideApplicationError.NotPending, sut.approve(id, owner).leftOrNull())
+    assertEquals(CancelApplicationError.NotPending, sut.cancel(id, applicant).leftOrNull())
+  }
+
+  @Test
+  fun 同時に承認しても募集人数を超えない() {
+    val owner = newPlayer()
+    val recruitment = recruit(owner)
+    val ids = List(6) { sut.apply(recruitment, newPlayer(), Instrument.DRUM).getOrNull()!! }
+    val start = CountDownLatch(1)
+    val pool = Executors.newFixedThreadPool(ids.size)
+
+    val results =
+      ids
+        .map { id ->
+          pool.submit<Boolean> {
+            start.await()
+            sut.approve(id, owner).isRight()
+          }
+        }.also { start.countDown() }
+        .map { it.get() }
+    pool.shutdown()
+
+    assertEquals(2, results.count { it })
+    assertEquals(2, ids.map(::statusOf).count { it == "APPROVED" })
+    assertEquals(4, ids.map(::statusOf).count { it == "REJECTED" })
+    assertEquals("CLOSE", recruitmentStatusOf(recruitment))
   }
 }

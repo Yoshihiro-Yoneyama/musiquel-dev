@@ -36,11 +36,13 @@ class ApplicationTest {
       override fun generate() = ApplicationId.from(UUID.randomUUID())
     }
 
+  private val recruitmentId = RecruitmentId.from(UUID.randomUUID())
+
   private fun recruitment(
     status: RecruitmentStatus = RecruitmentStatus.OPEN,
     deadline: Instant = now.plus(7, ChronoUnit.DAYS),
   ) = Recruitment.reconstruct(
-    id = RecruitmentId.from(UUID.randomUUID()),
+    id = recruitmentId,
     owner = owner,
     ownerInstruments = emptyList(),
     songTitle = SongTitle("曲"),
@@ -60,7 +62,8 @@ class ApplicationTest {
     recruitment: Recruitment = recruitment(),
     by: PlayerId = applicant,
     instrument: Instrument = Instrument.DRUM,
-  ) = Application.apply(eventIds, ids, recruitment, by, instrument, now)
+    approvedInPart: Int = 0,
+  ) = Application.apply(eventIds, ids, recruitment, by, instrument, approvedInPart, now)
 
   @Test
   fun 募集中で締め切り前の募集に募集している楽器で応募すると承認待ちになる() {
@@ -109,5 +112,67 @@ class ApplicationTest {
     val cancelled = application.cancel(eventIds, applicant).getOrNull()!!
     assertEquals(ApplicationStatus.CANCELLED, cancelled.status)
     assertTrue(cancelled.occurredEvents.single() is ApplicationCancelledEvent)
+  }
+
+  @Test
+  fun 承認で埋まった楽器には応募できない() {
+    assertEquals(ApplyError.PartFilled, apply(approvedInPart = 1).leftOrNull())
+  }
+
+  @Test
+  fun 募集した本人が承認待ちの応募を承認すると参加中になる() {
+    val application = apply().getOrNull()!!
+
+    val approved = application.approve(eventIds, recruitment(), 0, owner).getOrNull()!!
+
+    assertEquals(ApplicationStatus.APPROVED, approved.status)
+    assertTrue(approved.occurredEvents.single() is ApplicationApprovedEvent)
+  }
+
+  @Test
+  fun 埋まった楽器の応募は承認できずお断りはできる() {
+    val application = apply().getOrNull()!!
+
+    assertEquals(
+      DecideApplicationError.PartFilled,
+      application.approve(eventIds, recruitment(), 1, owner).leftOrNull(),
+    )
+    val rejected = application.reject(eventIds, recruitment(), owner).getOrNull()!!
+    assertEquals(ApplicationStatus.REJECTED, rejected.status)
+    assertTrue(rejected.occurredEvents.single() is ApplicationRejectedEvent)
+  }
+
+  @Test
+  fun 承認とお断りは募集した本人が締められていない募集の承認待ちの応募にだけできる() {
+    val application = apply().getOrNull()!!
+    assertEquals(
+      DecideApplicationError.NotOwner,
+      application.approve(eventIds, recruitment(), 0, applicant).leftOrNull(),
+    )
+    assertEquals(
+      DecideApplicationError.RecruitmentClosed,
+      application
+        .reject(
+          eventIds,
+          recruitment(status = RecruitmentStatus.CLOSE),
+          owner,
+        ).leftOrNull(),
+    )
+    val rejected = application.reject(eventIds, recruitment(), owner).getOrNull()!!
+    assertEquals(
+      DecideApplicationError.NotPending,
+      rejected.approve(eventIds, recruitment(), 0, owner).leftOrNull(),
+    )
+  }
+
+  @Test
+  fun 締め切り日を過ぎても締められていなければ承認できる() {
+    val application = apply().getOrNull()!!
+    val pastDeadline = recruitment(deadline = now.minus(1, ChronoUnit.DAYS))
+
+    assertEquals(
+      ApplicationStatus.APPROVED,
+      application.approve(eventIds, pastDeadline, 0, owner).getOrNull()!!.status,
+    )
   }
 }

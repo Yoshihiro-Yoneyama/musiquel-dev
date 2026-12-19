@@ -154,6 +154,13 @@ sealed interface Recruitment {
 
   fun delete() {}
 
+  fun isPartFilled(instrument: Instrument, approved: Int): Boolean =
+    approved >= (recruitedInstruments.value.map[instrument] ?: 0)
+
+  fun isAllFilled(approvedByInstrument: Map<Instrument, Int>): Boolean =
+    recruitedInstruments.value.map.keys
+      .all { isPartFilled(it, approvedByInstrument[it] ?: 0) }
+
   private data class Data(
     override val occurredEvents: List<DomainEvent>,
     override val id: RecruitmentId,
