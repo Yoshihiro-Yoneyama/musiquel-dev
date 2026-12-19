@@ -1,7 +1,7 @@
 # musiqul-dev Makefile
 # Common development tasks for the musiqul project
 
-.PHONY: help build test start stop clean setup migrate-up migrate-info migrate-validate migrate-clean db-seed db-reset db-dump db-restore dev-api dev-web dev lint jooq-generate
+.PHONY: help build test start stop restart web-reset clean setup migrate-up migrate-info migrate-validate migrate-clean db-seed db-reset db-dump db-restore dev-api dev-web dev lint jooq-generate
 
 # Default target
 help:
@@ -11,6 +11,8 @@ help:
 	@echo "  test           - Run all tests"
 	@echo "  start          - Start all services in background"
 	@echo "  stop           - Stop all services"
+	@echo "  restart        - Recreate the api and web containers (after pulling or switching branches)"
+	@echo "  web-reset      - Delete web/node_modules and web/.next and restart web (after dependency changes or when stale pages persist)"
 	@echo "  clean          - Clean build artifacts"
 	@echo "  dev            - Start development environment"
 	@echo "  dev-api        - Start API development server"
@@ -53,6 +55,14 @@ start:
 stop:
 	@echo "Stopping all services..."
 	docker compose down
+
+restart:
+	docker compose up -d --force-recreate api web
+
+web-reset:
+	docker compose stop web
+	rm -rf web/node_modules web/.next
+	docker compose up -d web
 
 # Clean build artifacts
 clean:

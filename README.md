@@ -82,6 +82,8 @@ Emulator の利用者は、firebase のコンテナを止めると消えます�
 | コマンド | 内容 |
 |---|---|
 | `make dev` / `make start` / `make stop` | 全サービスを起動（フォアグラウンド / バックグラウンド）、停止 |
+| `make restart` | api と web のコンテナを作り直す（pull やブランチの切り替えのあと） |
+| `make web-reset` | web の `node_modules` と `.next` を消して web を起動し直す（依存の更新のあとや、古い画面が出続けるとき） |
 | `make db-reset` | DB を作り直し、マイグレーション・テストデータ投入・jOOQ のコード生成を行う |
 | `make migrate-up` / `make migrate-info` | マイグレーションの適用、状態の確認 |
 | `make jooq-generate` | DB から jOOQ のコードを生成する（マイグレーションを追加したあとに実行） |
