@@ -9,4 +9,6 @@ object PlayerSummaryTable {
   val TABLE = table(name("musiqul_query", "player_summary"))
   val PLAYER_ID = field(name("musiqul_query", "player_summary", "player_id"), SQLDataType.UUID)
   val NAME = field(name("musiqul_query", "player_summary", "name"), SQLDataType.VARCHAR(20))
+  val PUBLIC_BIRTH_YEAR =
+    field(name("musiqul_query", "player_summary", "public_birth_year"), SQLDataType.SMALLINT)
 }

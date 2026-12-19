@@ -7,4 +7,5 @@ data class PlayerProfileSavedEvent(
   override val eventId: DomainEventId,
   val playerId: PlayerId,
   val name: PlayerName,
+  val publicBirthYear: BirthYear?,
 ) : DomainEvent

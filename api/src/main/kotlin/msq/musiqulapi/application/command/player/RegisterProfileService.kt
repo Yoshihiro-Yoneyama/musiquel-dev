@@ -37,7 +37,12 @@ class RegisterProfileService(
       )
     repository.save(profile)
     eventPublisher.publishEvent(
-      PlayerProfileSavedEvent(domainEventIdFactory.generate(), profile.playerId, profile.name),
+      PlayerProfileSavedEvent(
+        domainEventIdFactory.generate(),
+        profile.playerId,
+        profile.name,
+        profile.birthYear.takeIf { profile.birthYearPublic },
+      ),
     )
   }
 }
