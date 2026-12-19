@@ -9,5 +9,5 @@ interface CollabForSearchQueryRepository {
 
   fun close(id: UUID)
 
-  fun saveOwnerName(playerId: UUID, name: String)
+  fun savePlayerSummary(playerId: UUID, name: String, publicBirthYear: Int?)
 }

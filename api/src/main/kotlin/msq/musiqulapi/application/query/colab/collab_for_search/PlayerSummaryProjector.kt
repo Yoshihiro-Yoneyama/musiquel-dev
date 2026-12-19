@@ -5,9 +5,13 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 
 @Component
-class OwnerNameProjector(val repository: CollabForSearchQueryRepository) {
+class PlayerSummaryProjector(val repository: CollabForSearchQueryRepository) {
   @EventListener
   fun on(event: PlayerProfileSavedEvent) {
-    repository.saveOwnerName(event.playerId.value, event.name.value)
+    repository.savePlayerSummary(
+      event.playerId.value,
+      event.name.value,
+      event.publicBirthYear?.value,
+    )
   }
 }

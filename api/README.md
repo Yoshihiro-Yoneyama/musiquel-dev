@@ -36,9 +36,13 @@ cd api && SERVER_PORT=34962 ./gradlew bootRun --args='--spring.profiles.active=l
 | POST | `/api/recruitments` | 必要 | 募集を作成し、`{ id }` を返す。オーナーはログイン中のプレイヤー |
 | GET | `/api/recruitments` | 必要 | 募集中で締め切り前の募集を、締切日の近い順に 20 件ずつ返す（`{ items, nextCursor }`）。絞り込みは `keyword`（コラボ名・曲名・アーティスト名の部分一致）、`genres`・`instruments`・`generations`・`genders`（同じ名前を複数渡すと、どれかが一致）。年齢と性別は、指定していない募集も含める。続きは `nextCursor` を `cursor` に渡す。`ownerName` は募集者のプロフィールの名前（登録していなければ `null`）、`mine` は自分の募集か、`applied` は自分が承認待ちか参加中の応募をしているか |
 | GET | `/api/recruitments/{id}` | 必要 | 募集中で締め切り前の募集を 1 件（項目は一覧と同じ）。なければ 404 |
-| POST | `/api/recruitments/{id}/applications` | 必要 | 募集に応募する。ボディは `{ instrument }`（募集している楽器）。成功は 201 `{ id }`。失敗は `{ error }` を返す：募集がない 404 `RECRUITMENT_NOT_FOUND`、募集中でない・締め切りが過ぎた 409 `RECRUITMENT_NOT_OPEN`、自分の募集 403 `OWN_RECRUITMENT`、募集していない楽器 400 `INSTRUMENT_NOT_RECRUITED`、承認待ちか参加中の応募がすでにある 409 `ALREADY_APPLIED` |
+| POST | `/api/recruitments/{id}/applications` | 必要 | 募集に応募する。ボディは `{ instrument }`（募集している楽器）。成功は 201 `{ id }`。失敗は `{ error }` を返す：募集がない 404 `RECRUITMENT_NOT_FOUND`、募集中でない・締め切りが過ぎた 409 `RECRUITMENT_NOT_OPEN`、自分の募集 403 `OWN_RECRUITMENT`、募集していない楽器 400 `INSTRUMENT_NOT_RECRUITED`、承認待ちか参加中の応募がすでにある 409 `ALREADY_APPLIED`、その楽器の参加人数が埋まった 409 `PART_FILLED` |
+| GET | `/api/recruitments/{id}/applications` | 必要 | 自分の募集の応募者一覧（`{ recruitment, applicants }`）。`recruitment` は `/api/me/recruitments` の 1 件と同じ。`applicants` は応募した順で、`name`（プロフィールを登録していなければ `null`）、`instrument`、`generation`（生まれた年を公開していなければ `null`）、`appliedAt`、`status`（`PENDING`・`APPROVED`・`REJECTED`）。募集がない・他人の募集は 404 |
+| POST | `/api/applications/{id}/approval` | 必要 | 自分の募集に来た承認待ちの応募を承認する（204）。その楽器の参加人数が埋まると、残りの承認待ちはお断りになり、全パートが埋まると募集が締まる。応募がない・他人の募集への応募は 404。失敗は 409 `{ error }`：承認待ちでない `NOT_PENDING`、募集が締まった `RECRUITMENT_CLOSED`、その楽器の参加人数が埋まった `PART_FILLED` |
+| POST | `/api/applications/{id}/rejection` | 必要 | 自分の募集に来た承認待ちの応募をお断りする（204）。404 と 409（`NOT_PENDING`・`RECRUITMENT_CLOSED`）は承認と同じ |
 | DELETE | `/api/applications/{id}` | 必要 | 自分の承認待ちの応募を取り消す（204）。応募がない・他人の応募は 404、承認待ちでない応募は 409 `NOT_PENDING` |
-| GET | `/api/me/applications` | 必要 | 自分の応募（取り消したものを除く）を新しい順に返す。`ownerName` は募集者（リーダー）の名前。`status` は `PENDING`（承認待）、`APPROVED`（参加中）、`REJECTED`（参加不可）、`ENDED`（募集が締め切られた） |
+| GET | `/api/me/applications` | 必要 | 自分の応募（取り消したものを除く）を新しい順に返す。`ownerName` は募集者（リーダー）の名前。`status` は `PENDING`（承認待）、`APPROVED`（参加中）、`REJECTED`（参加不可）、`ENDED`（承認待ちのまま募集が締め切られた） |
+| GET | `/api/me/recruitments` | 必要 | 自分の募集（締まったものも含む）を締め切り日の新しい順に返す（`{ items }`）。`status` は `OPEN`・`CLOSE`、`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数）、`pendingCount` は承認待ちの件数 |
 
 - API のパスは `/api` で始めます
 - 未認証のリクエストは 401 を返します
@@ -197,7 +201,7 @@ flowchart LR
 - コマンド側のテーブルは `musiqul_command` スキーマ、リードモデルは `musiqul_query` スキーマにあります（マイグレーションは `db/migration`）
 - クエリ側は、集約を組み立てずにリードモデルを直接読みます
 - 自分の応募の一覧（`musiqul_query.application`）は `ApplicationForListProjector` が応募のイベントから作り、取り消すと消します。同じ募集への承認待ちか参加中の応募は 1 人 1 つまでで、同時に応募されたときはコマンド側の部分一意インデックス（`application_active_uq`）で 2 つめを断ります（409）
-- 募集の一覧（`musiqul_query.recruitment`）は `CollabForSearchProjector` が募集のイベントから作ります。募集者の名前（`musiqul_query.player_summary`）は、`OwnerNameProjector` がプロフィールを保存したイベント（`PlayerProfileSavedEvent`）から作り、一覧を読むときに募集者の ID で引きます。名前を変えると、すでにある募集の一覧の名前も変わります
+- 募集の一覧（`musiqul_query.recruitment`）は `CollabForSearchProjector` が募集のイベントから作ります。利用者の名前と、公開している生まれた年（`musiqul_query.player_summary`）は、`PlayerSummaryProjector` がプロフィールを保存したイベント（`PlayerProfileSavedEvent`）から作り、一覧を読むときに利用者の ID で引きます。名前を変えると、すでにある一覧の名前も変わります。生まれた年を公開していない人の生まれた年は、このテーブルに持ちません
 
 ## jOOQ のコード生成
 
