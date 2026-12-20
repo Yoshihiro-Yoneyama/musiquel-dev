@@ -32,6 +32,12 @@ export const people = style({ display: "flex", flexDirection: "column", gap: var
 
 export const owner = style([body, { margin: 0 }]);
 
+export const ownerLink = style({
+  color: "inherit",
+  textDecoration: "none",
+  selectors: { "&:hover, &:focus-visible": { textDecoration: "underline" } },
+});
+
 export const name = style([body, { display: "flex", alignItems: "center", gap: vars.space["2"], margin: 0 }]);
 
 export const nameIcon = style({ flexShrink: 0, width: "24px", height: "24px" });

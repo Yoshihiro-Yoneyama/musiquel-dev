@@ -9,4 +9,5 @@ export const routes = {
   myRecruitments: "/recruitments/mine",
   applyRecruitment: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/apply`,
   recruitmentApplicants: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/applicants`,
+  playerProfile: (playerId: string) => `/players/${playerId}`,
 } as const;

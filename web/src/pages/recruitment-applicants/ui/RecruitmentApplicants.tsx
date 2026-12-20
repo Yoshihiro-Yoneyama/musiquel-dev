@@ -111,7 +111,15 @@ export function RecruitmentApplicants({ recruitmentId }: { recruitmentId: string
             <tbody>
               {loaded.applicants.map((applicant) => (
                 <tr key={applicant.applicationId}>
-                  <td className={styles.nameCell}>{applicant.name ?? "名前未登録"}</td>
+                  <td className={styles.nameCell}>
+                    {applicant.name ? (
+                      <Link href={routes.playerProfile(applicant.applicantId)} className={styles.nameLink}>
+                        {applicant.name}
+                      </Link>
+                    ) : (
+                      "名前未登録"
+                    )}
+                  </td>
                   <td className={styles.boldCell}>{instrumentLabels[applicant.instrument]}</td>
                   <td className={styles.boldCell}>{applicant.generation ? generationLabels[applicant.generation] : "非公開"}</td>
                   <td className={styles.boldCell}>{formatJstDate(applicant.appliedAt)}</td>

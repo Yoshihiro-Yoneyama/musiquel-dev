@@ -1,1 +1,1 @@
-export { INSTRUMENTS, instrumentLabels, type Instrument } from "../model/recruitment";
+export { INSTRUMENTS, instrumentLabels, type Generation, type Instrument } from "../model/recruitment";
