@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { formatJstDate } from "@/shared/lib";
 import { routes } from "@/shared/config";
@@ -45,7 +46,13 @@ export function RecruitmentCard({ recruitment, variant = "list", defaultOpen = f
         {headline(recruitment)}
       </h3>
       <div className={styles.people}>
-        {recruitment.ownerName && <p className={styles.owner}>{recruitment.ownerName}</p>}
+        {recruitment.ownerName && (
+          <p className={styles.owner}>
+            <Link href={routes.playerProfile(recruitment.ownerId)} className={styles.ownerLink}>
+              {recruitment.ownerName}
+            </Link>
+          </p>
+        )}
         <p className={styles.name}>
           <Icon name="song-instrument" className={styles.nameIcon} label="コラボ名" />
           {recruitment.name}

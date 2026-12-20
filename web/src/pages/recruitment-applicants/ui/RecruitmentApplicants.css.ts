@@ -29,6 +29,12 @@ export const nameCell = style([
   { minWidth: "100px", maxWidth: "200px", overflow: "hidden", textOverflow: "ellipsis", fontWeight: vars.font.weightBold },
 ]);
 
+export const nameLink = style({
+  color: "inherit",
+  textDecoration: "none",
+  selectors: { "&:hover, &:focus-visible": { textDecoration: "underline" } },
+});
+
 export const boldCell = style([listTable.cell, { paddingRight: vars.space["5"], fontWeight: vars.font.weightBold }]);
 
 export const actionCell = style([listTable.lastCell, { width: "100%" }]);

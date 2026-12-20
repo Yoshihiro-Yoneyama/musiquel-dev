@@ -1,4 +1,4 @@
-import type { Instrument } from "@/entities/recruitment/@x/player";
+import type { Generation, Instrument } from "@/entities/recruitment/@x/player";
 
 export const PLAYER_NAME_MAX_LENGTH = 20;
 export const BIRTH_YEAR_MIN = 1900;
@@ -14,3 +14,14 @@ export type PlayerProfile = {
 };
 
 export type Me = { playerId: string; profile: PlayerProfile | null };
+
+export type PublicProfile = {
+  playerId: string;
+  name: string;
+  /** 生まれた年を公開していなければ null */
+  generation: Generation | null;
+  instruments: Instrument[];
+  introduction: string;
+  /** 承認された応募の数 */
+  collabCount: number;
+};

@@ -84,6 +84,7 @@ export type NewRecruitment = {
 
 export type RecruitmentListItem = {
   id: string;
+  ownerId: string;
   /** 募集者がプロフィールを登録していなければ null */
   ownerName: string | null;
   name: string;
@@ -124,6 +125,7 @@ export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export type Applicant = {
   applicationId: string;
+  applicantId: string;
   /** プロフィールを登録していなければ null */
   name: string | null;
   instrument: Instrument;

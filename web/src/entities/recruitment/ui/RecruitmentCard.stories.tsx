@@ -4,6 +4,7 @@ import { RecruitmentCard } from "./RecruitmentCard";
 
 const recruitment: RecruitmentListItem = {
   id: "00000000-0000-0000-0000-000000000001",
+  ownerId: "00000000-0000-0000-0000-000000000002",
   ownerName: "よしひろ",
   name: "ヨシヒロと愉快な仲間たち",
   songTitle: "ひょっこりひょうたんじま",
