@@ -91,7 +91,7 @@ export type RecruitmentListItem = {
   artist: string;
   genres: MusicGenre[];
   ownerInstruments: Instrument[];
-  recruitedInstruments: { instrument: Instrument; count: number }[];
+  parts: RecruitedPart[];
   requiredGenerations: Generation[];
   requiredGenders: GenderRequirement[];
   deadline: Date;
@@ -104,6 +104,10 @@ export type RecruitmentListItem = {
 export type RecruitmentStatus = "OPEN" | "CLOSE";
 
 export type RecruitedPart = { instrument: Instrument; approved: number; capacity: number };
+
+export const isPartFilled = (part: RecruitedPart): boolean => part.approved >= part.capacity;
+
+export const formatPart = (part: RecruitedPart): string => `${instrumentLabels[part.instrument]} ${part.approved}/${part.capacity}`;
 
 export type MyRecruitment = {
   id: string;

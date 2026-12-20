@@ -20,6 +20,7 @@ test("作った募集がホームに出て、キーワードで絞り込み、�
   await expect(list.getByRole("article")).toHaveCount(1);
   await expect(card.getByText(`E2E ホームの募集 ${id}`)).toBeVisible();
   await expect(card.getByText("E2E の利用者")).toBeVisible();
+  await expect(card.getByText("ドラム 0/2")).toBeVisible();
 
   await card.getByRole("button", { name: "詳細を見る" }).click();
   await expect(card.getByRole("row", { name: "ドラム 2" })).toBeVisible();

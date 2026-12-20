@@ -1,5 +1,6 @@
 package msq.musiqulapi.presentation.query.collab.recruitment
 
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.application.query.colab.collab_for_search.RecruitmentSummary
 import msq.musiqulapi.application.query.colab.collab_for_search.SearchCursor
 import msq.musiqulapi.application.query.colab.collab_for_search.SearchRecruitmentsInput
@@ -68,7 +69,7 @@ data class SearchRecruitmentsResponse(val items: List<Item>, val nextCursor: Str
     val artist: String,
     val genres: List<MusicGenre>,
     val ownerInstruments: List<Instrument>,
-    val recruitedInstruments: List<InstrumentCount>,
+    val parts: List<RecruitedPart>,
     val requiredGenerations: List<Generation>,
     val requiredGenders: List<Gender>,
     val deadline: Instant,
@@ -85,13 +86,7 @@ data class SearchRecruitmentsResponse(val items: List<Item>, val nextCursor: Str
         artist = summary.artist,
         genres = summary.genres,
         ownerInstruments = summary.ownerInstruments,
-        recruitedInstruments =
-        summary.recruitedInstruments.toSortedMap().map { (instrument, count) ->
-          InstrumentCount(
-            instrument,
-            count,
-          )
-        },
+        parts = summary.parts,
         requiredGenerations = summary.requiredGenerations,
         requiredGenders = summary.requiredGenders,
         deadline = summary.deadline,
@@ -101,6 +96,4 @@ data class SearchRecruitmentsResponse(val items: List<Item>, val nextCursor: Str
       )
     }
   }
-
-  data class InstrumentCount(val instrument: Instrument, val count: Int)
 }

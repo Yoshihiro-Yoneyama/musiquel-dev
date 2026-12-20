@@ -6,6 +6,7 @@ import msq.musiqulapi.DatabaseTest
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.InstrumentType
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.application.query.colab.application.MyApplicationStatus
 import msq.musiqulapi.application.query.colab.application.MyApplicationsQueryService
 import msq.musiqulapi.application.query.colab.collab_for_search.CollabForSearchProjector
@@ -167,6 +168,27 @@ class ApplicationCommandServiceTest : DatabaseTest() {
     assertEquals(MyApplicationStatus.APPROVED, myApplications.list(applicants[0]).single().status)
     assertEquals(MyApplicationStatus.REJECTED, myApplications.list(applicants[2]).single().status)
     assertNull(searchRecruitments.findOpenNow(recruitment, newPlayer()))
+  }
+
+  @Test
+  fun 募集の一覧には楽器ごとの参加人数が出て承認待ちとお断りは数えない() {
+    val owner = newPlayer()
+    val recruitment = recruit(owner)
+    assertEquals(
+      listOf(RecruitedPart(Instrument.DRUM, approved = 0, capacity = 2)),
+      searchRecruitments.findOpenNow(recruitment, owner)!!.parts,
+    )
+    val approved = sut.apply(recruitment, newPlayer(), Instrument.DRUM).getOrNull()!!
+    val rejected = sut.apply(recruitment, newPlayer(), Instrument.DRUM).getOrNull()!!
+    sut.apply(recruitment, newPlayer(), Instrument.DRUM)
+
+    sut.approve(approved, owner)
+    sut.reject(rejected, owner)
+
+    assertEquals(
+      listOf(RecruitedPart(Instrument.DRUM, approved = 1, capacity = 2)),
+      searchRecruitments.findOpenNow(recruitment, owner)!!.parts,
+    )
   }
 
   @Test

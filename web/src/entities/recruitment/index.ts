@@ -7,6 +7,7 @@ export {
   genderRequirementLabels,
   generationLabels,
   instrumentLabels,
+  isPartFilled,
   musicGenreLabels,
   type Applicant,
   type ApplicationStatus,

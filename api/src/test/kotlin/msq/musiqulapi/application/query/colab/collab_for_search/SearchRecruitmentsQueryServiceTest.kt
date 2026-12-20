@@ -11,6 +11,7 @@ import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.Req
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
 import msq.musiqulapi.application.command.player.RegisterProfileInput
 import msq.musiqulapi.application.command.player.RegisterProfileService
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentClosedEvent
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentId
@@ -178,17 +179,15 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   }
 
   @Test
-  fun 楽器ごとの人数を返す() {
+  fun 楽器ごとの募集人数を楽器の並び順で返す() {
     val id = recruit(instruments = mapOf(InstrumentType.GUITAR to 2, InstrumentType.VOCAL to 1))
 
     assertEquals(
-      mapOf(Instrument.GUITAR to 2, Instrument.VOCAL to 1),
-      search()
-        .items
-        .single {
-          it.id ==
-            id
-        }.recruitedInstruments,
+      listOf(
+        RecruitedPart(Instrument.VOCAL, approved = 0, capacity = 1),
+        RecruitedPart(Instrument.GUITAR, approved = 0, capacity = 2),
+      ),
+      search().items.single { it.id == id }.parts,
     )
   }
 
