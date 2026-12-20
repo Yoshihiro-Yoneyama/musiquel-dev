@@ -31,6 +31,7 @@ data class RecruitmentApplicants(val recruitment: MyRecruitment, val applicants:
 
 data class Applicant(
   val applicationId: UUID,
+  val applicantId: UUID,
   /** プロフィールを登録していなければ null */
   val name: String?,
   val instrument: Instrument,

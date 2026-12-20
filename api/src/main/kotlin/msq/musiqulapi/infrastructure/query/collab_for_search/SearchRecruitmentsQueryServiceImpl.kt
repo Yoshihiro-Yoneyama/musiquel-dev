@@ -13,6 +13,7 @@ import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.infrastructure.query.application.ApplicationCounts
 import msq.musiqulapi.infrastructure.query.application.ApplicationForListTable
+import msq.musiqulapi.infrastructure.query.player_summary.PlayerSummaryTable
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.Field
@@ -165,6 +166,7 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
 
   private fun toSummary(r: Record, counts: ApplicationCounts) = RecruitmentSummary(
     id = r[T.RECRUITMENT_ID]!!,
+    ownerId = r[T.OWNER_ID]!!,
     ownerName = r.get(ownerName),
     name = r[T.NAME]!!,
     songTitle = r[T.SONG_TITLE]!!,

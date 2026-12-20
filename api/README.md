@@ -32,12 +32,13 @@ cd api && SERVER_PORT=34962 ./gradlew bootRun --args='--spring.profiles.active=l
 | POST | `/api/auth/firebase` | 不要 | Firebase Authentication でのログイン。ボディは `{ idToken }`（Firebase の ID トークン）。トークンを確かめ、Firebase の利用者 ID に結びつく player でセッションを作る（初めてなら player を作る）。成功すると CSRF トークン `{ headerName, token }` を返す。失敗は 401 |
 | POST | `/api/logout` | 必要 | ログアウト（セッションを破棄） |
 | GET | `/api/me` | 必要 | ログイン中の利用者（`{ playerId, profile }`）。プロフィールを登録していなければ `profile` は `null` |
+| GET | `/api/players/{id}` | 必要 | 利用者の公開プロフィール（`{ playerId, name, generation, instruments, introduction, collabCount }`）。`generation` は生まれた年を公開していなければ `null`、`collabCount` は承認された応募の数（自分の募集は数えない）。生まれた年そのものは返さない。プロフィールを登録していなければ 404 |
 | PUT | `/api/me/profile` | 必要 | プロフィールを登録する（登録済みなら書き換える）。ボディは `{ name, birthYear, birthYearPublic, instruments, introduction }`。名前は 1〜20 文字、生まれた年は 1900 年から今年まで、楽器は 1 つ以上、自己紹介は 500 文字まで。合わなければ 400 |
 | POST | `/api/recruitments` | 必要 | 募集を作成し、`{ id }` を返す。オーナーはログイン中のプレイヤー |
-| GET | `/api/recruitments` | 必要 | 募集中で締め切り前の募集を、締切日の近い順に 20 件ずつ返す（`{ items, nextCursor }`）。絞り込みは `keyword`（コラボ名・曲名・アーティスト名の部分一致）、`genres`・`instruments`・`generations`・`genders`（同じ名前を複数渡すと、どれかが一致）。年齢と性別は、指定していない募集も含める。続きは `nextCursor` を `cursor` に渡す。`ownerName` は募集者のプロフィールの名前（登録していなければ `null`）、`mine` は自分の募集か、`applied` は自分が承認待ちか参加中の応募をしているか。`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数） |
+| GET | `/api/recruitments` | 必要 | 募集中で締め切り前の募集を、締切日の近い順に 20 件ずつ返す（`{ items, nextCursor }`）。絞り込みは `keyword`（コラボ名・曲名・アーティスト名の部分一致）、`genres`・`instruments`・`generations`・`genders`（同じ名前を複数渡すと、どれかが一致）。年齢と性別は、指定していない募集も含める。続きは `nextCursor` を `cursor` に渡す。`ownerId` は募集者の ID、`ownerName` は募集者のプロフィールの名前（登録していなければ `null`）、`mine` は自分の募集か、`applied` は自分が承認待ちか参加中の応募をしているか。`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数） |
 | GET | `/api/recruitments/{id}` | 必要 | 募集中で締め切り前の募集を 1 件（項目は一覧と同じ）。なければ 404 |
 | POST | `/api/recruitments/{id}/applications` | 必要 | 募集に応募する。ボディは `{ instrument }`（募集している楽器）。成功は 201 `{ id }`。失敗は `{ error }` を返す：募集がない 404 `RECRUITMENT_NOT_FOUND`、募集中でない・締め切りが過ぎた 409 `RECRUITMENT_NOT_OPEN`、自分の募集 403 `OWN_RECRUITMENT`、募集していない楽器 400 `INSTRUMENT_NOT_RECRUITED`、承認待ちか参加中の応募がすでにある 409 `ALREADY_APPLIED`、その楽器の参加人数が埋まった 409 `PART_FILLED` |
-| GET | `/api/recruitments/{id}/applications` | 必要 | 自分の募集の応募者一覧（`{ recruitment, applicants }`）。`recruitment` は `/api/me/recruitments` の 1 件と同じ。`applicants` は応募した順で、`name`（プロフィールを登録していなければ `null`）、`instrument`、`generation`（生まれた年を公開していなければ `null`）、`appliedAt`、`status`（`PENDING`・`APPROVED`・`REJECTED`）。募集がない・他人の募集は 404 |
+| GET | `/api/recruitments/{id}/applications` | 必要 | 自分の募集の応募者一覧（`{ recruitment, applicants }`）。`recruitment` は `/api/me/recruitments` の 1 件と同じ。`applicants` は応募した順で、`applicantId`（応募者の ID）、`name`（プロフィールを登録していなければ `null`）、`instrument`、`generation`（生まれた年を公開していなければ `null`）、`appliedAt`、`status`（`PENDING`・`APPROVED`・`REJECTED`）。募集がない・他人の募集は 404 |
 | POST | `/api/applications/{id}/approval` | 必要 | 自分の募集に来た承認待ちの応募を承認する（204）。その楽器の参加人数が埋まると、残りの承認待ちはお断りになり、全パートが埋まると募集が締まる。応募がない・他人の募集への応募は 404。失敗は 409 `{ error }`：承認待ちでない `NOT_PENDING`、募集が締まった `RECRUITMENT_CLOSED`、その楽器の参加人数が埋まった `PART_FILLED` |
 | POST | `/api/applications/{id}/rejection` | 必要 | 自分の募集に来た承認待ちの応募をお断りする（204）。404 と 409（`NOT_PENDING`・`RECRUITMENT_CLOSED`）は承認と同じ |
 | DELETE | `/api/applications/{id}` | 必要 | 自分の承認待ちの応募を取り消す（204）。応募がない・他人の応募は 404、承認待ちでない応募は 409 `NOT_PENDING` |
@@ -201,7 +202,7 @@ flowchart LR
 - コマンド側のテーブルは `musiqul_command` スキーマ、リードモデルは `musiqul_query` スキーマにあります（マイグレーションは `db/migration`）
 - クエリ側は、集約を組み立てずにリードモデルを直接読みます
 - 自分の応募の一覧（`musiqul_query.application`）は `ApplicationForListProjector` が応募のイベントから作り、取り消すと消します。同じ募集への承認待ちか参加中の応募は 1 人 1 つまでで、同時に応募されたときはコマンド側の部分一意インデックス（`application_active_uq`）で 2 つめを断ります（409）
-- 募集の一覧（`musiqul_query.recruitment`）は `CollabForSearchProjector` が募集のイベントから作ります。利用者の名前と、公開している生まれた年（`musiqul_query.player_summary`）は、`PlayerSummaryProjector` がプロフィールを保存したイベント（`PlayerProfileSavedEvent`）から作り、一覧を読むときに利用者の ID で引きます。名前を変えると、すでにある一覧の名前も変わります。生まれた年を公開していない人の生まれた年は、このテーブルに持ちません
+- 募集の一覧（`musiqul_query.recruitment`）は `CollabForSearchProjector` が募集のイベントから作ります。利用者の名前、公開している生まれた年、担当できる楽器、自己紹介（`musiqul_query.player_summary`）は、`PlayerSummaryProjector` がプロフィールを保存したイベント（`PlayerProfileSavedEvent`）から作ります。名前と世代は一覧を読むときに、楽器と自己紹介は公開プロフィール（`/api/players/{id}`）を読むときに、利用者の ID で引きます。名前を変えると、すでにある一覧の名前も変わります。生まれた年を公開していない人の生まれた年は、このテーブルに持ちません
 
 ## jOOQ のコード生成
 

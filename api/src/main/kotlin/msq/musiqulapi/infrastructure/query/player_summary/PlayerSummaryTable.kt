@@ -1,4 +1,4 @@
-package msq.musiqulapi.infrastructure.query.collab_for_search
+package msq.musiqulapi.infrastructure.query.player_summary
 
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.name
@@ -11,4 +11,8 @@ object PlayerSummaryTable {
   val NAME = field(name("musiqul_query", "player_summary", "name"), SQLDataType.VARCHAR(20))
   val PUBLIC_BIRTH_YEAR =
     field(name("musiqul_query", "player_summary", "public_birth_year"), SQLDataType.SMALLINT)
+  val INSTRUMENTS =
+    field(name("musiqul_query", "player_summary", "instruments"), SQLDataType.CLOB.array())
+  val INTRODUCTION =
+    field(name("musiqul_query", "player_summary", "introduction"), SQLDataType.CLOB)
 }

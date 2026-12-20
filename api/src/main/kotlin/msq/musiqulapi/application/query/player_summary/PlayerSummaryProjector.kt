@@ -1,17 +1,19 @@
-package msq.musiqulapi.application.query.colab.collab_for_search
+package msq.musiqulapi.application.query.player_summary
 
 import msq.musiqulapi.domain.model.player.PlayerProfileSavedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 
 @Component
-class PlayerSummaryProjector(val repository: CollabForSearchQueryRepository) {
+class PlayerSummaryProjector(private val repository: PlayerSummaryRepository) {
   @EventListener
   fun on(event: PlayerProfileSavedEvent) {
-    repository.savePlayerSummary(
+    repository.save(
       event.playerId.value,
       event.name.value,
       event.publicBirthYear?.value,
+      event.instruments.sortedBy { it.ordinal },
+      event.introduction.value,
     )
   }
 }
