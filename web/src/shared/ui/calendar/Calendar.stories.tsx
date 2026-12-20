@@ -12,5 +12,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Figma の CALENDAR（759:8260） */
+/** Figma の Date Picker（759:8260） */
 export const Default: Story = {};

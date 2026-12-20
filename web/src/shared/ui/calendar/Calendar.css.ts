@@ -1,7 +1,7 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 import { vars } from "../theme";
 
-// 値は Figma の CALENDAR（759:8260）に合わせる
+// 値は Figma の Date Picker（759:8260）に合わせる
 export const root = style({
   display: "inline-flex",
   flexDirection: "column",

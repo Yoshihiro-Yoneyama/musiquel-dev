@@ -60,7 +60,7 @@ export function monthWeeks(month: CalendarDate): CalendarDate[][] {
 
 export const formatCalendarDate = (date: CalendarDate) => date.replaceAll("-", "/");
 
-/** Figma の CALENDAR に合わせる */
+/** Figma の Date Picker に合わせる */
 export const formatCalendarMonth = (date: CalendarDate) => `${Number(date.slice(5, 7))}月 ${date.slice(0, 4)}`;
 
 export const dayOfMonth = (date: CalendarDate) => Number(date.slice(8, 10));

@@ -20,7 +20,7 @@ type InstrumentRowsProps = {
   describedBy?: string;
 };
 
-/** Figma の Form と Selector / Conbination */
+/** Figma の Form と Selector / Combination */
 export function InstrumentRows({ defaultValue, describedBy }: InstrumentRowsProps) {
   const id = useId();
   const [rows, setRows] = useState<Row[]>(() => {
