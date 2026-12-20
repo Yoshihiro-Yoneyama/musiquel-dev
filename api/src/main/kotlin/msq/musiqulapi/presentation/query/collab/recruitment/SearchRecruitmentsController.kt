@@ -63,6 +63,7 @@ class SearchRecruitmentsController(val queryService: SearchRecruitmentsQueryServ
 data class SearchRecruitmentsResponse(val items: List<Item>, val nextCursor: String?) {
   data class Item(
     val id: UUID,
+    val ownerId: UUID,
     val ownerName: String?,
     val name: String,
     val songTitle: String,
@@ -80,6 +81,7 @@ data class SearchRecruitmentsResponse(val items: List<Item>, val nextCursor: Str
     companion object {
       fun from(summary: RecruitmentSummary) = Item(
         id = summary.id,
+        ownerId = summary.ownerId,
         ownerName = summary.ownerName,
         name = summary.name,
         songTitle = summary.songTitle,

@@ -9,7 +9,7 @@ import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentStatus
 import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.infrastructure.query.application.ApplicationCounts
-import msq.musiqulapi.infrastructure.query.collab_for_search.PlayerSummaryTable
+import msq.musiqulapi.infrastructure.query.player_summary.PlayerSummaryTable
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.springframework.stereotype.Repository
@@ -32,7 +32,7 @@ class MyRecruitmentsQueryServiceImpl(private val dsl: DSLContext, private val cl
     val currentYear = Year.now(clock)
     val applicants =
       dsl
-        .select(A.APPLICATION_ID, A.INSTRUMENT, A.STATUS, A.APPLIED_AT)
+        .select(A.APPLICATION_ID, A.APPLICANT_ID, A.INSTRUMENT, A.STATUS, A.APPLIED_AT)
         .select(PlayerSummaryTable.NAME, PlayerSummaryTable.PUBLIC_BIRTH_YEAR)
         .from(A.TABLE)
         .leftJoin(PlayerSummaryTable.TABLE)
@@ -43,6 +43,7 @@ class MyRecruitmentsQueryServiceImpl(private val dsl: DSLContext, private val cl
         .map {
           Applicant(
             applicationId = it[A.APPLICATION_ID]!!,
+            applicantId = it[A.APPLICANT_ID]!!,
             name = it[PlayerSummaryTable.NAME],
             instrument = Instrument.valueOf(it[A.INSTRUMENT]!!),
             generation =

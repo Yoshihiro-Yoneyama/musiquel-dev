@@ -82,6 +82,7 @@ class ApplicationCommandServiceTest : DatabaseTest() {
     assertTrue(searchRecruitments.findOpenNow(recruitment, applicant)!!.applied)
     assertFalse(searchRecruitments.findOpenNow(recruitment, applicant)!!.mine)
     assertTrue(searchRecruitments.findOpenNow(recruitment, owner)!!.mine)
+    assertEquals(owner, searchRecruitments.findOpenNow(recruitment, applicant)!!.ownerId)
   }
 
   @Test

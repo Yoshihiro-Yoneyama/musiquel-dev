@@ -63,18 +63,4 @@ class CollabForSearchQueryRepositoryImpl(val dsl: DSLContext) : CollabForSearchQ
     DEADLINE to fields.deadline,
     MEMO to fields.memo,
   )
-
-  override fun savePlayerSummary(playerId: UUID, name: String, publicBirthYear: Int?) {
-    val birthYear = publicBirthYear?.toShort()
-    dsl
-      .insertInto(PlayerSummaryTable.TABLE)
-      .set(PlayerSummaryTable.PLAYER_ID, playerId)
-      .set(PlayerSummaryTable.NAME, name)
-      .set(PlayerSummaryTable.PUBLIC_BIRTH_YEAR, birthYear)
-      .onConflict(PlayerSummaryTable.PLAYER_ID)
-      .doUpdate()
-      .set(PlayerSummaryTable.NAME, name)
-      .set(PlayerSummaryTable.PUBLIC_BIRTH_YEAR, birthYear)
-      .execute()
-  }
 }

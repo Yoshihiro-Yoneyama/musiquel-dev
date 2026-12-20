@@ -132,6 +132,7 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
     assertEquals(listOf(first, second, noProfile), result.applicants.map { it.applicationId })
     val (a, b, c) = result.applicants
     assertEquals("公開さん", a.name)
+    assertEquals(publicApplicant, a.applicantId)
     assertEquals(Generation.TWENTIES, a.generation)
     assertEquals(ApplicationStatus.PENDING, a.status)
     assertEquals("非公開さん", b.name)

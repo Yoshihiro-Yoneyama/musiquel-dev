@@ -6,8 +6,8 @@ import msq.musiqulapi.application.query.colab.application.MyApplicationsQuerySer
 import msq.musiqulapi.domain.model.collab.application.ApplicationStatus
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentStatus
 import msq.musiqulapi.domain.model.util.Instrument
-import msq.musiqulapi.infrastructure.query.collab_for_search.PlayerSummaryTable
 import msq.musiqulapi.infrastructure.query.collab_for_search.RecruitmentForSearchTable
+import msq.musiqulapi.infrastructure.query.player_summary.PlayerSummaryTable
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
 import org.jooq.impl.DSL.field

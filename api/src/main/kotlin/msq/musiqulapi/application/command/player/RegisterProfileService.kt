@@ -42,6 +42,8 @@ class RegisterProfileService(
         profile.playerId,
         profile.name,
         profile.birthYear.takeIf { profile.birthYearPublic },
+        profile.instruments,
+        profile.introduction,
       ),
     )
   }
