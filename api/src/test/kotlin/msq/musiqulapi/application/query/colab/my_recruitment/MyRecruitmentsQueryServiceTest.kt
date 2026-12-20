@@ -9,6 +9,7 @@ import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.Ins
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
 import msq.musiqulapi.application.command.player.RegisterProfileInput
 import msq.musiqulapi.application.command.player.RegisterProfileService
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.domain.model.collab.application.ApplicationStatus
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentStatus
 import msq.musiqulapi.domain.model.util.Generation

@@ -11,6 +11,7 @@ import msq.musiqulapi.domain.model.util.Gender
 import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
+import msq.musiqulapi.infrastructure.query.application.ApplicationCounts
 import msq.musiqulapi.infrastructure.query.application.ApplicationForListTable
 import org.jooq.Condition
 import org.jooq.DSLContext
@@ -36,7 +37,7 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
     .where(openNow())
     .and(T.RECRUITMENT_ID.eq(id))
     .fetchOne()
-    ?.let(::toSummary)
+    ?.let { toSummaries(listOf(it)).single() }
 
   override fun search(input: SearchRecruitmentsInput): SearchRecruitmentsOutput {
     val records =
@@ -55,7 +56,7 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
         ).orderBy(T.DEADLINE, T.RECRUITMENT_ID)
         .limit(input.limit + 1)
         .fetch()
-    val items = records.take(input.limit).map(::toSummary)
+    val items = toSummaries(records.take(input.limit))
     val next =
       if (records.size >
         input.limit
@@ -102,7 +103,8 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
           ),
         )
       }
-    return T.COLUMNS + ownerName + isMine.`as`(mine) + hasApplied.`as`(applied)
+    return T.COLUMNS + ownerName + isMine.`as`(mine) +
+      hasApplied.`as`(applied)
   }
 
   private val ownerName =
@@ -156,7 +158,12 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
     )
   }
 
-  private fun toSummary(r: Record) = RecruitmentSummary(
+  private fun toSummaries(records: List<Record>): List<RecruitmentSummary> {
+    val counts = ApplicationCounts.fetch(dsl, records.map { it[T.RECRUITMENT_ID]!! })
+    return records.map { toSummary(it, counts) }
+  }
+
+  private fun toSummary(r: Record, counts: ApplicationCounts) = RecruitmentSummary(
     id = r[T.RECRUITMENT_ID]!!,
     ownerName = r.get(ownerName),
     name = r[T.NAME]!!,
@@ -164,11 +171,7 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
     artist = r[T.ARTIST]!!,
     genres = r[T.GENRES]!!.map(MusicGenre::valueOf),
     ownerInstruments = r[T.OWNER_INSTRUMENTS]!!.map(Instrument::valueOf),
-    recruitedInstruments =
-    T
-      .fromJsonb(
-        r[T.RECRUITED_INSTRUMENTS]!!,
-      ).mapKeys { (k, _) -> Instrument.valueOf(k) },
+    parts = counts.parts(r[T.RECRUITMENT_ID]!!, r[T.RECRUITED_INSTRUMENTS]!!),
     requiredGenerations = r[T.REQUIRED_GENERATIONS]!!.map(Generation::valueOf),
     requiredGenders = r[T.REQUIRED_GENDERS]!!.map(Gender::valueOf),
     deadline = r.get(T.DEADLINE, Instant::class.java),

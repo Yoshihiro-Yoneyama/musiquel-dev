@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { fetchRecruitment, instrumentLabels, RecruitmentCard, type Instrument, type RecruitmentListItem } from "@/entities/recruitment";
+import { fetchRecruitment, instrumentLabels, isPartFilled, RecruitmentCard, type Instrument, type RecruitmentListItem } from "@/entities/recruitment";
 import { NetworkError, UnauthorizedError } from "@/shared/api";
 import { routes } from "@/shared/config";
 import { Button, ButtonLink } from "@/shared/ui/button";
@@ -124,9 +124,10 @@ function ApplyForm({ recruitment, onApplied }: { recruitment: RecruitmentListIte
           <Field label="楽器" required error={fieldError}>
             {(control) => (
               <Select {...control} name="instrument" placeholder="選択してください">
-                {recruitment.recruitedInstruments.map(({ instrument }) => (
-                  <option key={instrument} value={instrument}>
-                    {instrumentLabels[instrument]}
+                {recruitment.parts.map((part) => (
+                  <option key={part.instrument} value={part.instrument} disabled={isPartFilled(part)}>
+                    {instrumentLabels[part.instrument]}
+                    {isPartFilled(part) && "（埋まりました）"}
                   </option>
                 ))}
               </Select>

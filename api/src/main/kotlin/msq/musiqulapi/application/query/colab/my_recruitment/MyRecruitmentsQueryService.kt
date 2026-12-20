@@ -1,5 +1,6 @@
 package msq.musiqulapi.application.query.colab.my_recruitment
 
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.domain.model.collab.application.ApplicationStatus
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentStatus
 import msq.musiqulapi.domain.model.util.Generation
@@ -25,8 +26,6 @@ data class MyRecruitment(
   val parts: List<RecruitedPart>,
   val pendingCount: Int,
 )
-
-data class RecruitedPart(val instrument: Instrument, val approved: Int, val capacity: Int)
 
 data class RecruitmentApplicants(val recruitment: MyRecruitment, val applicants: List<Applicant>)
 

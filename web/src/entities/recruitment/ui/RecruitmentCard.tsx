@@ -8,6 +8,7 @@ import { Icon } from "@/shared/ui/icon";
 import { Tag } from "@/shared/ui/tag";
 import {
   genderRequirementLabels,
+  formatPart,
   generationLabels,
   instrumentLabels,
   musicGenreLabels,
@@ -33,7 +34,7 @@ export function RecruitmentCard({ recruitment, variant = "list", defaultOpen = f
   const detailsId = useId();
 
   const tagRows = [
-    recruitment.recruitedInstruments.map(({ instrument }) => instrumentLabels[instrument]),
+    recruitment.parts.map(formatPart),
     recruitment.requiredGenerations.map((generation) => generationLabels[generation]),
     recruitment.requiredGenders.map((gender) => genderRequirementLabels[gender]),
   ].filter((labels) => labels.length > 0);
@@ -73,11 +74,11 @@ export function RecruitmentCard({ recruitment, variant = "list", defaultOpen = f
               </tr>
             </thead>
             <tbody>
-              {recruitment.recruitedInstruments.map(({ instrument, count }) => (
+              {recruitment.parts.map(({ instrument, capacity }) => (
                 <tr key={instrument}>
                   <td className={styles.instrumentCell}>{instrumentLabels[instrument]}</td>
                   <td className={styles.countCell}>
-                    <span className={styles.countColumn}>{count}</span>
+                    <span className={styles.countColumn}>{capacity}</span>
                   </td>
                 </tr>
               ))}

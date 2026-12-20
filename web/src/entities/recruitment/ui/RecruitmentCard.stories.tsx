@@ -10,10 +10,10 @@ const recruitment: RecruitmentListItem = {
   artist: "",
   genres: ["ANIME"],
   ownerInstruments: ["GUITAR"],
-  recruitedInstruments: [
-    { instrument: "GUITAR", count: 10 },
-    { instrument: "ELECTRIC_BASE", count: 2 },
-    { instrument: "DRUM", count: 1 },
+  parts: [
+    { instrument: "GUITAR", capacity: 10, approved: 1 },
+    { instrument: "ELECTRIC_BASE", capacity: 2, approved: 0 },
+    { instrument: "DRUM", capacity: 1, approved: 1 },
   ],
   requiredGenerations: ["TEEN", "TWENTIES", "THIRTIES"],
   requiredGenders: ["MALE_ONLY", "FEMALE_ONLY", "OTHER"],

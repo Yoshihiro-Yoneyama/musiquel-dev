@@ -1,5 +1,6 @@
 package msq.musiqulapi.application.query.colab.collab_for_search
 
+import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.domain.model.util.Gender
 import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
@@ -36,7 +37,7 @@ data class RecruitmentSummary(
   val artist: String,
   val genres: List<MusicGenre>,
   val ownerInstruments: List<Instrument>,
-  val recruitedInstruments: Map<Instrument, Int>,
+  val parts: List<RecruitedPart>,
   val requiredGenerations: List<Generation>,
   val requiredGenders: List<Gender>,
   val deadline: Instant,

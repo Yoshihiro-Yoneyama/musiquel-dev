@@ -3,17 +3,15 @@ package msq.musiqulapi.infrastructure.query.my_recruitment
 import msq.musiqulapi.application.query.colab.my_recruitment.Applicant
 import msq.musiqulapi.application.query.colab.my_recruitment.MyRecruitment
 import msq.musiqulapi.application.query.colab.my_recruitment.MyRecruitmentsQueryService
-import msq.musiqulapi.application.query.colab.my_recruitment.RecruitedPart
 import msq.musiqulapi.application.query.colab.my_recruitment.RecruitmentApplicants
 import msq.musiqulapi.domain.model.collab.application.ApplicationStatus
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentStatus
 import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
+import msq.musiqulapi.infrastructure.query.application.ApplicationCounts
 import msq.musiqulapi.infrastructure.query.collab_for_search.PlayerSummaryTable
-import msq.musiqulapi.infrastructure.query.collab_for_search.RecruitmentForSearchTable
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Clock
 import java.time.Instant
@@ -25,8 +23,6 @@ import msq.musiqulapi.infrastructure.query.collab_for_search.RecruitmentForSearc
 @Repository
 class MyRecruitmentsQueryServiceImpl(private val dsl: DSLContext, private val clock: Clock) :
   MyRecruitmentsQueryService {
-  private val count = DSL.count().`as`("count")
-
   override fun list(owner: UUID): List<MyRecruitment> = fetchRecruitments(R.OWNER_ID.eq(owner))
 
   override fun findApplicants(recruitmentId: UUID, owner: UUID): RecruitmentApplicants? {
@@ -75,24 +71,10 @@ class MyRecruitmentsQueryServiceImpl(private val dsl: DSLContext, private val cl
         .where(condition)
         .orderBy(R.DEADLINE.desc(), R.RECRUITMENT_ID)
         .fetch()
-    if (rows.isEmpty()) return emptyList()
-
-    val counts =
-      dsl
-        .select(A.RECRUITMENT_ID, A.INSTRUMENT, A.STATUS, count)
-        .from(A.TABLE)
-        .where(A.RECRUITMENT_ID.`in`(rows.map { it[R.RECRUITMENT_ID] }))
-        .groupBy(A.RECRUITMENT_ID, A.INSTRUMENT, A.STATUS)
-        .fetch()
-        .groupBy { it[A.RECRUITMENT_ID]!! }
+    val counts = ApplicationCounts.fetch(dsl, rows.map { it[R.RECRUITMENT_ID]!! })
 
     return rows.map { row ->
       val id = row[R.RECRUITMENT_ID]!!
-      val countsOfRecruitment = counts[id].orEmpty()
-      val approved =
-        countsOfRecruitment
-          .filter { it[A.STATUS] == ApplicationStatus.APPROVED.name }
-          .associate { Instrument.valueOf(it[A.INSTRUMENT]!!) to it[count] }
       MyRecruitment(
         id = id,
         name = row[R.NAME]!!,
@@ -100,17 +82,8 @@ class MyRecruitmentsQueryServiceImpl(private val dsl: DSLContext, private val cl
         artist = row[R.ARTIST]!!,
         status = RecruitmentStatus.valueOf(row[R.STATUS]!!),
         deadline = row.get(R.DEADLINE, Instant::class.java),
-        parts =
-        RecruitmentForSearchTable
-          .fromJsonb(row[R.RECRUITED_INSTRUMENTS]!!)
-          .map { (instrument, capacity) ->
-            val part = Instrument.valueOf(instrument)
-            RecruitedPart(part, approved[part] ?: 0, capacity)
-          }.sortedBy { it.instrument.ordinal },
-        pendingCount =
-        countsOfRecruitment
-          .filter { it[A.STATUS] == ApplicationStatus.PENDING.name }
-          .sumOf { it[count] },
+        parts = counts.parts(id, row[R.RECRUITED_INSTRUMENTS]!!),
+        pendingCount = counts.of(id, ApplicationStatus.PENDING).values.sum(),
       )
     }
   }
