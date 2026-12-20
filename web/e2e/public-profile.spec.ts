@@ -7,7 +7,9 @@ async function expectProfile(page: Page, name: string, tags: string[], introduct
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText(/^コラボ参加数/)).toHaveText(`コラボ参加数 ${collabCount} コラボ`);
   for (const tag of tags) await expect(page.getByText(tag, { exact: true })).toBeVisible();
-  await expect(page.getByText(introduction.split("\n")[0])).toHaveText(introduction);
+  const introductionText = page.getByText(introduction);
+  await expect(introductionText).toBeVisible();
+  expect(await introductionText.innerText()).toBe(introduction);
 }
 
 test("ほかの利用者がホームのカードの募集者名から募集者のプロフィールを開ける", async ({ page, browser }) => {
@@ -16,7 +18,7 @@ test("ほかの利用者がホームのカードの募集者名から募集者�
   const songTitle = `プロフィールの曲 ${id}`;
   await loginWithGoogle(page, uniqueEmail());
   await registerProfile(page, "公開プロフィールの募集者", {
-    instruments: ["ギター", "ドラム"],
+    instrumentLabels: ["ギター", "ドラム"],
     introduction: "ギターとドラムを弾きます。\nよろしくお願いします。",
   });
   await createDrumRecruitment(page, `E2E プロフィールの募集 ${id}`, songTitle);
@@ -42,7 +44,7 @@ test("募集した人が応募者一覧の名前から応募者のプロフィ�
 
   const applicant = await (await browser.newContext()).newPage();
   await loginWithGoogle(applicant, uniqueEmail());
-  await registerProfile(applicant, "年代を隠す応募者", { birthYearPublic: false, instruments: ["ドラム"], introduction: "ドラム担当です。" });
+  await registerProfile(applicant, "年代を隠す応募者", { birthYearPublic: false, instrumentLabels: ["ドラム"], introduction: "ドラム担当です。" });
   await applicant.goto(`/?keyword=${id}`);
   await applicant.getByRole("article", { name: songTitle }).getByRole("link", { name: "応募する" }).click();
   await applicant.getByRole("combobox", { name: "楽器" }).selectOption("DRUM");
@@ -62,8 +64,10 @@ test("募集した人が応募者一覧の名前から応募者のプロフィ�
   await applicant.context().close();
 });
 
-test("プロフィールがない利用者の画面には見つからないと出る", async ({ page }) => {
+test("プロフィールがない利用者や、形の正しくない ID の画面には見つからないと出る", async ({ page }) => {
   await loginAsNewPlayer(page);
-  await page.goto(`/players/${crypto.randomUUID()}`);
-  await expect(page.getByText("このプロフィールは見つかりませんでした。")).toBeVisible();
+  for (const id of [crypto.randomUUID(), "abc", "a%252Fb"]) {
+    await page.goto(`/players/${id}`);
+    await expect(page.getByText("このプロフィールは見つかりませんでした。")).toBeVisible();
+  }
 });

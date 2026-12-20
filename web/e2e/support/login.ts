@@ -34,20 +34,19 @@ export async function loginWithGoogle(page: Page, email: string) {
   await page.waitForURL((url) => url.pathname !== "/login");
 }
 
-type ProfileOptions = { birthYearPublic?: boolean; instruments?: string[]; introduction?: string };
+type ProfileOptions = { birthYearPublic?: boolean; instrumentLabels?: string[]; introduction?: string };
 
-/** instruments は画面に出る楽器の名前 */
 export async function registerProfile(
   page: Page,
   name = "E2E の利用者",
-  { birthYearPublic = true, instruments = ["ギター"], introduction = "" }: ProfileOptions = {},
+  { birthYearPublic = true, instrumentLabels = ["ギター"], introduction = "" }: ProfileOptions = {},
 ) {
   await expect(page).toHaveURL(/\/profile\/register$/);
   await page.getByRole("textbox", { name: "ユーザー名" }).fill(name);
   await page.getByRole("textbox", { name: "生まれた年" }).fill("1995");
   if (!birthYearPublic) await page.getByRole("checkbox", { name: "公開する" }).uncheck();
   await page.getByRole("combobox", { name: "担当可能楽器" }).click();
-  for (const instrument of instruments) await page.getByRole("option", { name: instrument }).click();
+  for (const label of instrumentLabels) await page.getByRole("option", { name: label }).click();
   await page.keyboard.press("Escape");
   if (introduction) await page.getByRole("textbox", { name: "自己紹介" }).fill(introduction);
   await page.getByRole("button", { name: "登録する" }).click();
