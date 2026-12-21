@@ -82,8 +82,10 @@ function Confirmation({ draft, onCreated }: { draft: NewRecruitment; onCreated: 
           router.replace(routes.login);
         } else if (cause instanceof HttpError && readErrorCode(cause, ["PROFILE_REQUIRED"])) {
           setError(<ProfileRequired />);
+        } else if (cause instanceof HttpError && readErrorCode(cause, ["DEADLINE_PASSED"])) {
+          setError("募集締切日が過ぎています。入力の画面に戻って、締切日を選び直してください。");
         } else if (cause instanceof HttpError && cause.status === 400) {
-          setError("入力内容を受け付けられませんでした。入力画面に戻って内容を確認してください。");
+          setError("入力内容を確かめて、もう一度お試しください。");
         } else if (cause instanceof NetworkError) {
           setError("サーバーに接続できませんでした。時間をおいて再度お試しください。");
         } else {

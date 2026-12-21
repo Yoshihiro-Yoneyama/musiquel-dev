@@ -1,5 +1,8 @@
 package msq.musiqulapi.domain.model.collab.recruitment
 
+import arrow.core.Either
+import arrow.core.raise.either
+import arrow.core.raise.ensure
 import msq.musiqulapi.domain.DomainEvent
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.player.PlayerId
@@ -8,6 +11,7 @@ import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.lib.IdFactory
+import java.time.Instant
 
 sealed interface Recruitment {
   val occurredEvents: List<DomainEvent>
@@ -64,7 +68,9 @@ sealed interface Recruitment {
       eventIdFactory: IdFactory<DomainEventId>,
       idFactory: IdFactory<RecruitmentId>,
       command: RecruitCommand,
-    ): Recruitment {
+      now: Instant,
+    ): Either<RecruitError.DeadlinePassed, Recruitment> = either {
+      ensure(command.deadline.value > now) { RecruitError.DeadlinePassed }
       val eventId = eventIdFactory.generate()
       val id = idFactory.generate()
       val recruitedEvent =
@@ -83,7 +89,7 @@ sealed interface Recruitment {
           command.recruitedInstruments,
           command.memo,
         )
-      return Data(
+      Data(
         listOf(recruitedEvent),
         id,
         command.owner,

@@ -98,6 +98,10 @@ class CreateRecruitmentController(val recruitmentCommandService: RecruitCommandS
         when (error) {
           RecruitError.ProfileRequired ->
             ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse("PROFILE_REQUIRED"))
+          RecruitError.DeadlinePassed ->
+            ResponseEntity.badRequest().body(ErrorResponse("DEADLINE_PASSED"))
+          RecruitError.InvalidName, RecruitError.InvalidRecruitedInstruments ->
+            ResponseEntity.badRequest().body(ErrorResponse("INVALID_RECRUITMENT"))
         }
       },
       { output -> ResponseEntity.ok(CreateRecruitmentResponse(output.id)) },

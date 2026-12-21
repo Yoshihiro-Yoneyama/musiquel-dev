@@ -58,12 +58,12 @@ export const genderRequirementLabels: Record<GenderRequirement, string> = {
   OTHER: "不問",
 };
 
+/** API の募集の値オブジェクト（recruitment/ValueObjects.kt）と同じ上限 */
 export const RECRUITMENT_LIMITS = {
   nameMaxLength: 100,
   songTitleMaxLength: 500,
   artistMaxLength: 100,
   memoMaxLength: 2000,
-  /** API は Short まで受け付けるが、画面では現実的な値に絞る */
   instrumentCountMax: 99,
 } as const;
 
