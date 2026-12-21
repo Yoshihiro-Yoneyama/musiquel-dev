@@ -10,4 +10,6 @@ export const section = style({ display: "flex", flexDirection: "column", gap: va
 
 export const instrument = style({ width: "424px", maxWidth: "100%" });
 
+export const profileLink = style({ color: "inherit", textDecoration: "underline" });
+
 export const actions = style({ display: "flex", justifyContent: "center", gap: vars.space["5"] });

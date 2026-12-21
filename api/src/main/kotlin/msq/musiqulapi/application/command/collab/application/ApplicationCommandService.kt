@@ -15,6 +15,7 @@ import msq.musiqulapi.domain.model.collab.application.DecideApplicationError
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentId
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentRepository
 import msq.musiqulapi.domain.model.player.PlayerId
+import msq.musiqulapi.domain.model.player.PlayerProfileRepository
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.lib.IdFactory
 import org.springframework.context.ApplicationEventPublisher
@@ -30,6 +31,7 @@ class ApplicationCommandService(
   private val applicationIdFactory: IdFactory<ApplicationId>,
   private val recruitmentRepository: RecruitmentRepository,
   private val applicationRepository: ApplicationRepository,
+  private val playerProfileRepository: PlayerProfileRepository,
   private val eventPublisher: ApplicationEventPublisher,
   private val clock: Clock,
 ) {
@@ -38,10 +40,11 @@ class ApplicationCommandService(
     applicant: UUID,
     instrument: Instrument,
   ): Either<ApplyError, UUID> = either {
+    val player = PlayerId.from(applicant)
+    ensure(playerProfileRepository.exists(player)) { ApplyError.ProfileRequired }
     val recruitment =
       recruitmentRepository.findByIdForShare(RecruitmentId.from(recruitmentId)).getOrNull()
         ?: raise(ApplyError.RecruitmentNotFound)
-    val player = PlayerId.from(applicant)
     ensure(
       !applicationRepository.existsPendingOrApproved(recruitment.id, player),
     ) { ApplyError.AlreadyApplied }

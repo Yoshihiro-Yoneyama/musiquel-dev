@@ -67,7 +67,8 @@ class PublicProfileQueryServiceTest : DatabaseTest() {
         recruitedInstruments = mapOf(InstrumentType.DRUM to 3),
         memo = "",
       ),
-    ).id
+    ).getOrNull()!!
+    .id
 
   @Test
   fun 公開プロフィールは名前と世代と楽器の並び順の担当楽器と自己紹介を返す() {
@@ -107,6 +108,7 @@ class PublicProfileQueryServiceTest : DatabaseTest() {
   @Test
   fun コラボ参加数は承認された応募だけを数える() {
     val owner = newPlayer()
+    registerProfile(owner)
     val player = newPlayer()
     registerProfile(player)
     val first = recruit(owner)

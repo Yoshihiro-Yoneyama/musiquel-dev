@@ -44,8 +44,13 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   private val owner: UUID by lazy {
     val id = UUID.randomUUID()
     dsl.execute("insert into musiqul_command.player (player_id) values (?)", id)
+    saveOwnerProfile(id, "募集者")
     id
   }
+
+  private fun saveOwnerProfile(owner: UUID, name: String) = registerProfileService.save(
+    RegisterProfileInput(owner, name, 1995, true, listOf(Instrument.GUITAR), ""),
+  )
 
   private fun recruit(
     name: String = "募集",
@@ -71,7 +76,8 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
         recruitedInstruments = instruments,
         memo = "",
       ),
-    ).id
+    ).getOrNull()!!
+    .id
 
   private fun search(input: SearchRecruitmentsInput = SearchRecruitmentsInput()) =
     sut.search(input.copy(keyword = input.keyword ?: isolationKey))
@@ -195,14 +201,9 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   fun 募集者の名前はプロフィールの名前で変えると一覧の名前も変わる() {
     val id = recruit()
     fun ownerName() = search().items.single { it.id == id }.ownerName
-    fun saveProfile(name: String) = registerProfileService.save(
-      RegisterProfileInput(owner, name, 1995, true, listOf(Instrument.GUITAR), ""),
-    )
 
-    assertNull(ownerName())
-    saveProfile("よしひろ")
+    assertEquals("募集者", ownerName())
+    saveOwnerProfile(owner, "よしひろ")
     assertEquals("よしひろ", ownerName())
-    saveProfile("よし")
-    assertEquals("よし", ownerName())
   }
 }

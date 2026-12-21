@@ -162,15 +162,16 @@ sequenceDiagram
   B->>P: 画面を開く（Cookie: msq_csrf）
   P-->>B: msq_csrf がなければ /login へリダイレクト
   B->>A: GET /api/me（ProfileGate）
-  A-->>B: profile が null なら /profile/register へ
+  A-->>B: { playerId, profile }
+  B->>B: profile が null で、ホーム以外なら /profile/register?next=<開こうとした画面> へ（ProfileGate）
 
   B->>A: POST /api/recruitments<br/>Cookie: SESSION、X-CSRF-TOKEN ヘッダー
-  A-->>B: 200 { id } または 401
+  A-->>B: 200 { id }、401、プロフィールがなければ 403
   B->>B: 401 なら msq_csrf を消して /login へ
 ```
 
 1. Google のポップアップでログインし（`loginWithGoogle`）、Firebase の ID トークンを `POST /api/auth/firebase` に送る。成功すると、API がセッションを作り `{ headerName, token }`（CSRF トークン）を返す。ブラウザの Firebase のログインはすぐに終え、ログインの状態は API のセッションだけで持つ
 2. web はこのトークンを Cookie（`msq_csrf`）に保存し、POST などのリクエストのヘッダーに付ける
 3. proxy はこの Cookie の有無でログイン済みかどうかを判定し、未ログインならログイン画面へ移動させる。proxy はセッションの有効性までは確認しない
-4. ログイン後の画面（`(main)` のレイアウト）は、`ProfileGate` が `GET /api/me` を見て、プロフィールを登録していなければ `/profile/register` へ移す
+4. ログイン後の画面（`(main)` のレイアウト）は、`ProfileGate` が画面を移るたびに `GET /api/me` を見て、プロフィールを登録していなければ `/profile/register?next=<開こうとした画面>` へ移す。登録が済むと、`next` がこのサイトの中のパスのとき（`@/shared/config` の `toInAppPath`）だけその画面へ戻し、そうでなければホームへ移す。ホーム（募集の一覧と詳細）だけは、プロフィールがなくても開ける（`@/shared/config` の `pathnamesOpenWithoutProfile`）。応募と募集の作成は API も、プロフィールがなければ 403 `PROFILE_REQUIRED` で断る。このとき画面は、登録の画面へのリンクを出す
 5. API が 401 を返したら、`request()`（`@/shared/api`）が Cookie を消して `UnauthorizedError` を投げる。ログイン画面への移動は、エラーを受け取った画面側で行う。ログアウト時も Cookie を消す

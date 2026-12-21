@@ -65,7 +65,7 @@ flowchart LR
 
 > `make db-reset` はボリューム `db-data` を削除するので、ローカルの DB に入っているデータはすべて消えます。残したいデータがあるときは、先に `make db-dump` で保存してください。
 
-起動したら http://localhost:34963 を開き、「Google でログイン」を押します。手元では Firebase の Emulator（`make dev` で起動する firebase）のポップアップが開くので、「Add new account」で好きなメールアドレスの利用者を作ってログインします。初めての利用者は、プロフィールを登録してから使えます。
+起動したら http://localhost:34963 を開き、「Google でログイン」を押します。手元では Firebase の Emulator（`make dev` で起動する firebase）のポップアップが開くので、「Add new account」で好きなメールアドレスの利用者を作ってログインします。初めての利用者も、ホーム（募集の一覧と詳細）はプロフィールなしで見られます。ほかの画面と、応募・募集の作成は、プロフィールを登録してから使えます。
 
 Emulator の利用者は、firebase のコンテナを止めると消えます。DB の player はそのまま残りますが、同じメールアドレスで作り直しても別の利用者になります。
 

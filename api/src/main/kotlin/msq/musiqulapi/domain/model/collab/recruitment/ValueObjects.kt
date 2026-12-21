@@ -74,3 +74,7 @@ enum class RecruitmentStatus {
   OPEN,
   CLOSE,
 }
+
+sealed interface RecruitError {
+  data object ProfileRequired : RecruitError
+}

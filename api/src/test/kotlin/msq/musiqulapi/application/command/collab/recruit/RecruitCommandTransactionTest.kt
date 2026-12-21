@@ -3,11 +3,16 @@
 package msq.musiqulapi.application.command.collab.recruit
 
 import msq.musiqulapi.DatabaseTest
+import msq.musiqulapi.application.command.player.RegisterProfileInput
+import msq.musiqulapi.application.command.player.RegisterProfileService
+import msq.musiqulapi.domain.model.collab.recruitment.RecruitError
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitedEvent
+import msq.musiqulapi.domain.model.util.Instrument
 import org.jooq.DSLContext
 import org.jooq.impl.DSL.table
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
@@ -23,6 +28,8 @@ class RecruitCommandTransactionTest : DatabaseTest() {
   @Autowired lateinit var sut: RecruitCommandService
 
   @Autowired lateinit var dsl: DSLContext
+
+  @Autowired lateinit var registerProfileService: RegisterProfileService
 
   @Autowired lateinit var failingListener: FailingListener
 
@@ -60,18 +67,25 @@ class RecruitCommandTransactionTest : DatabaseTest() {
     memo = "",
   )
 
-  private fun newPlayer(): UUID {
+  private fun newPlayerWithoutProfile(): UUID {
     val id = UUID.randomUUID()
     dsl.execute("insert into musiqul_command.player (player_id) values (?)", id)
     return id
   }
 
-  private fun countRecruitments(owner: UUID) = dsl.fetchCount(
-    table("musiqul_command.recruitment"),
-    org.jooq.impl.DSL
-      .field("owner_id")
-      .eq(owner),
+  private fun registerProfile(player: UUID) = registerProfileService.save(
+    RegisterProfileInput(player, "募集者", 1995, true, listOf(Instrument.GUITAR), ""),
   )
+
+  private fun newPlayer(): UUID = newPlayerWithoutProfile().also(::registerProfile)
+
+  private fun countRecruitments(owner: UUID, tableName: String = "musiqul_command.recruitment") =
+    dsl.fetchCount(
+      table(tableName),
+      org.jooq.impl.DSL
+        .field("owner_id")
+        .eq(owner),
+    )
 
   private fun countRows(tableName: String, recruitmentId: UUID) = dsl.fetchCount(
     table(tableName),
@@ -84,7 +98,7 @@ class RecruitCommandTransactionTest : DatabaseTest() {
   fun イベントの処理が成功すれば募集が保存される() {
     val owner = newPlayer()
 
-    val output = sut.recruit(input(owner))
+    val output = sut.recruit(input(owner)).getOrNull()!!
 
     assertEquals(1, countRecruitments(owner))
     assertEquals(1, countRows("musiqul_command.recruitment_recruited_instrument", output.id))
@@ -98,5 +112,19 @@ class RecruitCommandTransactionTest : DatabaseTest() {
     assertThrows<IllegalStateException> { sut.recruit(input(owner)) }
 
     assertEquals(0, countRecruitments(owner))
+  }
+
+  @Test
+  fun プロフィールを登録するまでは募集を作れず何も保存されない() {
+    val owner = newPlayerWithoutProfile()
+
+    assertEquals(RecruitError.ProfileRequired, sut.recruit(input(owner)).leftOrNull())
+    assertEquals(0, countRecruitments(owner))
+    assertEquals(0, countRecruitments(owner, "musiqul_query.recruitment"))
+
+    registerProfile(owner)
+    assertNull(sut.recruit(input(owner)).leftOrNull())
+    assertEquals(1, countRecruitments(owner))
+    assertEquals(1, countRecruitments(owner, "musiqul_query.recruitment"))
   }
 }

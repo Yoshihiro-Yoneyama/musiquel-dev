@@ -6,5 +6,7 @@ export const root = style({ display: "flex", flexDirection: "column", gap: "56px
 
 export const body = style({ display: "flex", flexDirection: "column", gap: vars.space["6"] });
 
+export const profileLink = style({ color: "inherit", textDecoration: "underline" });
+
 export const actions = style({ display: "flex", justifyContent: "center", gap: vars.space["5"] });
 

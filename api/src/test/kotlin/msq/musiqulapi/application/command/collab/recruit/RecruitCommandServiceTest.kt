@@ -5,6 +5,7 @@ package msq.musiqulapi.application.command.collab.recruit
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentId
 import msq.musiqulapi.domain.model.collab.recruitment.RecruitmentRepository
+import msq.musiqulapi.domain.model.player.PlayerProfileRepository
 import msq.musiqulapi.lib.IdFactory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -25,6 +26,7 @@ class RecruitCommandServiceTest {
   private val domainEventIdFactory: IdFactory<DomainEventId> = mock()
   private val recruitmentIdFactory: IdFactory<RecruitmentId> = mock()
   private val repository: RecruitmentRepository = mock()
+  private val playerProfileRepository: PlayerProfileRepository = mock()
   private val eventPublisher: ApplicationEventPublisher = mock()
 
   private val sut =
@@ -32,6 +34,7 @@ class RecruitCommandServiceTest {
       domainEventIdFactory,
       recruitmentIdFactory,
       repository,
+      playerProfileRepository,
       eventPublisher,
     )
 
@@ -39,6 +42,7 @@ class RecruitCommandServiceTest {
   fun setUp() {
     whenever(domainEventIdFactory.generate()).thenReturn(DomainEventId(UUID.randomUUID()))
     whenever(recruitmentIdFactory.generate()).thenReturn(RecruitmentId.from(UUID.randomUUID()))
+    whenever(playerProfileRepository.exists(any())).thenReturn(true)
   }
 
   private fun buildInput(
@@ -81,7 +85,7 @@ class RecruitCommandServiceTest {
 
       val output = sut.recruit(buildInput())
 
-      assertEquals(expectedId, output.id)
+      assertEquals(expectedId, output.getOrNull()!!.id)
     }
 
     @Test
