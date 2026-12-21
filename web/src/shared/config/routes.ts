@@ -2,7 +2,6 @@
 export const routes = {
   home: "/",
   login: "/login",
-  /** 登録が済んだら next の画面へ移る */
   registerProfile: (next: string) => `/profile/register?next=${encodeURIComponent(next)}`,
   createRecruitment: "/collab/recruitment",
   confirmRecruitment: "/collab/recruitment/confirm",
@@ -13,16 +12,11 @@ export const routes = {
   playerProfile: (playerId: string) => `/players/${playerId}`,
 } as const;
 
-/** ログイン後の画面のうち、プロフィールを登録していなくても開ける画面 */
 export const pathnamesOpenWithoutProfile: ReadonlySet<string> = new Set([routes.home]);
 
 const IN_APP_ORIGIN = "https://in-app.invalid";
 
-/**
- * URL の引数で受け取った移り先を、このサイトの中のパスのときだけ返す（ほかのサイトへ移されないように）。
- * 判定はブラウザと同じ URL の解釈に任せる。`//` や `/\` で始まるもの、タブや改行を挟んだものはほかのサイトになる。
- * `/..//evil.example` のように、`..` を解いたあとに `//` で始まるものも、そのまま移るとほかのサイトになる
- */
+/** new URL は .. を解くので、/..//evil.example は origin が変わらないまま pathname が //evil.example になり、そのまま移るとほかのサイトになる */
 export function toInAppPath(value: string | null): string | null {
   if (!value?.startsWith("/")) return null;
   try {

@@ -30,13 +30,11 @@ export async function loginWithGoogle(page: Page, email: string) {
     await emailInput.fill(email);
     await popup.locator("#sign-in").click();
   }
-  // ログインが済むと、アプリがホームへ移す。それより先にほかの画面へ移ると、あとから上書きされる
   await page.waitForURL((url) => url.pathname === "/");
 }
 
 type ProfileOptions = { birthYearPublic?: boolean; instrumentLabels?: string[]; introduction?: string };
 
-/** 登録の画面と編集のダイアログのどちらのプロフィールの入力欄も埋める（form はその入力欄を囲む画面かダイアログ） */
 export async function fillProfile(
   page: Page,
   name = "E2E の利用者",

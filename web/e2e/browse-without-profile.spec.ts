@@ -11,7 +11,6 @@ async function submitRegistration(page: Page) {
   await page.getByRole("button", { name: "登録する" }).click();
 }
 
-/** 画面の側では登録が済んでいるように見せる（登録の画面へ移す前の確かめをすり抜けたときの、api の断りを確かめるため） */
 function pretendProfileRegistered(page: Page) {
   return page.route("**/api/me", (route) =>
     route.fulfill({
@@ -24,8 +23,7 @@ function pretendProfileRegistered(page: Page) {
 }
 
 test("プロフィールがなくても募集の一覧と詳細を見られ、応募しようとすると登録してから応募の画面へ戻る", async ({ page }) => {
-  // ログイン 2 回と募集の作成を続けて行うので、既定の 30 秒では足りない
-  test.setTimeout(90_000);
+  test.slow();
   const id = `${Date.now()}`;
   await loginAsNewPlayer(page);
   await createDrumRecruitment(page, `E2E 見るだけの募集 ${id}`, `見るだけの曲 ${id}`);
@@ -124,4 +122,20 @@ test("登録のあとの移り先がほかのサイトなら、ホームへ移�
     await submitRegistration(page);
     await expect(page).toHaveURL((url) => url.origin === appOrigin && url.pathname === "/");
   }
+});
+
+test("別のタブでプロフィールのない利用者に替わると、もとのタブでもホームのほかの画面は登録の画面になる", async ({ page, context }) => {
+  test.slow();
+  await loginAsNewPlayer(page);
+  await expect(page.getByRole("region", { name: "募集の一覧" })).toBeVisible();
+
+  const otherTab = await context.newPage();
+  await otherTab.goto("/");
+  await otherTab.getByRole("button", { name: "ログアウト" }).click();
+  await expect(otherTab).toHaveURL(/\/login$/);
+  await loginWithGoogle(otherTab, uniqueEmail());
+
+  await page.bringToFront();
+  await page.getByRole("link", { name: "自分の募集" }).click();
+  await expectRegistrationReturningTo(page, "/recruitments/mine");
 });

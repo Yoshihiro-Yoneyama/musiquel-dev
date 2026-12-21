@@ -157,13 +157,15 @@ flowchart LR
 sequenceDiagram
   participant C as CreateRecruitmentController<br/>（presentation）
   participant S as RecruitCommandService<br/>（application）
+  participant PP as PlayerProfileRepositoryImpl<br/>（infrastructure）
   participant A as Recruitment<br/>（domain）
   participant R as RecruitmentRepositoryImpl<br/>（infrastructure）
   participant E as ApplicationEventPublisher
   participant P as CollabForSearchProjector<br/>（application/query）
 
   C->>S: recruit(RecruitCommandInput)
-  S->>S: オーナーのプロフィールがあるか確かめる（なければ RecruitError.ProfileRequired）
+  S->>PP: exists(owner)
+  PP-->>S: false なら RecruitError.ProfileRequired を返して終える
   S->>A: Recruitment.recruit(RecruitCommand)
   A-->>S: 集約（occurredEvents に RecruitedEvent）
   S->>R: save(recruitment)
