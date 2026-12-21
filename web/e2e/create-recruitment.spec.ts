@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loginAsNewPlayer } from "./support/login";
-import { fillRecruitment } from "./support/recruitment";
+import { createRecruitment, fillRecruitment, sendDeadlineAsPast } from "./support/recruitment";
 
 test("募集を入力・確認して作成し、ログアウトできる", async ({ page }) => {
   await loginAsNewPlayer(page);
@@ -60,15 +60,15 @@ test("確認の画面を開いているうちに締切日が過ぎると、作�
   await fillRecruitment(page, "E2E 締切の過ぎた募集", "締切の曲", [["DRUM", 1]]);
   await expect(page).toHaveTitle("募集内容の確認 | musiqul");
 
-  // 締切が過ぎるまでは待てないので、送る締切だけを過去にして、API に断らせる
-  await page.route("**/api/recruitments", (route) =>
-    route.continue({
-      postData: JSON.stringify({ ...route.request().postDataJSON(), deadline: "2020-01-01T00:00:00Z" }),
-    }),
-  );
+  await sendDeadlineAsPast(page);
   await page.getByRole("button", { name: "この内容で作成する" }).click();
   await expect(page.getByText("募集締切日が過ぎています。入力の画面に戻って、締切日を選び直してください。")).toBeVisible();
 
   await page.getByRole("link", { name: "修正する" }).click();
   await expect(page.getByRole("textbox", { name: "コラボ名", exact: true })).toHaveValue("E2E 締切の過ぎた募集");
+});
+
+test("画面が空白とみなさない文字（U+001C）だけのコラボ名でも作成できる", async ({ page }) => {
+  await loginAsNewPlayer(page);
+  await createRecruitment(page, "\u001c", "E2E 制御文字の曲", [["DRUM", 1]]);
 });

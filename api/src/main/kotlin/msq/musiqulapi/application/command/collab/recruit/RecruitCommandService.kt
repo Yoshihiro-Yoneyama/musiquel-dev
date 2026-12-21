@@ -12,6 +12,7 @@ import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.lib.IdFactory
+import msq.musiqulapi.lib.trimWhitespace
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -37,8 +38,8 @@ class RecruitCommandService(
       RecruitCommand(
         owner,
         input.ownerInstruments.map { i -> Instrument.valueOf(i.name) },
-        SongTitle(input.songTitle),
-        Artist(input.artist),
+        SongTitle(input.songTitle.trimWhitespace()),
+        Artist(input.artist.trimWhitespace()),
         RecruitmentName.of(input.name).bind(),
         input.genre.map { g -> MusicGenre.valueOf(g.name) },
         DeadLine(input.deadline),
@@ -73,7 +74,7 @@ class RecruitCommandService(
               Pair(Instrument.valueOf(e.key.name), e.value)
             },
           ).bind(),
-        Memo(input.memo),
+        Memo(input.memo.trimWhitespace()),
       )
     val recruitment =
       Recruitment

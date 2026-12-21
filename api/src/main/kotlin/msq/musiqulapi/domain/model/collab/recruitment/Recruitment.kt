@@ -11,6 +11,7 @@ import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.lib.IdFactory
+import msq.musiqulapi.lib.trimWhitespace
 import java.time.Instant
 
 sealed interface Recruitment {
@@ -222,7 +223,11 @@ data class RecruitEditedCommand(
 }
 
 private fun requireSongInfo(songTitle: SongTitle, artist: Artist, genres: List<MusicGenre>) {
-  require(songTitle.value.isNotBlank() || artist.value.isNotBlank() || genres.isNotEmpty()) {
+  require(
+    songTitle.value.trimWhitespace().isNotEmpty() ||
+      artist.value.trimWhitespace().isNotEmpty() ||
+      genres.isNotEmpty(),
+  ) {
     "At least one of song title, artist, or genres is required"
   }
 }

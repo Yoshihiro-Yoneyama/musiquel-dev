@@ -26,3 +26,11 @@ export async function createRecruitment(page: Page, name: string, songTitle: str
 export async function createDrumRecruitment(page: Page, name: string, songTitle: string) {
   await createRecruitment(page, name, songTitle, [["DRUM", 2]]);
 }
+
+export async function sendDeadlineAsPast(page: Page) {
+  await page.route("**/api/recruitments", (route) =>
+    route.continue({
+      postData: JSON.stringify({ ...route.request().postDataJSON(), deadline: "2020-01-01T00:00:00Z" }),
+    }),
+  );
+}

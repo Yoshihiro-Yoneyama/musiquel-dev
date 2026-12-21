@@ -5,6 +5,7 @@ import arrow.core.left
 import arrow.core.right
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.lib.NonEmptyMap
+import msq.musiqulapi.lib.trimWhitespace
 import java.time.Instant
 import java.util.*
 
@@ -20,12 +21,14 @@ value class RecruitmentName private constructor(val value: String) {
   companion object {
     private const val MAX_LENGTH = 100
 
-    fun of(value: String): Either<RecruitError.InvalidName, RecruitmentName> =
-      if (value.isNotBlank() && value.length <= MAX_LENGTH) {
-        RecruitmentName(value).right()
+    fun of(value: String): Either<RecruitError.InvalidName, RecruitmentName> {
+      val trimmed = value.trimWhitespace()
+      return if (trimmed.isNotEmpty() && trimmed.length <= MAX_LENGTH) {
+        RecruitmentName(trimmed).right()
       } else {
         RecruitError.InvalidName.left()
       }
+    }
 
     fun reconstruct(value: String): RecruitmentName = RecruitmentName(value)
   }
