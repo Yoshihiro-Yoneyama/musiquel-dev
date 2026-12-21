@@ -1,8 +1,12 @@
 package msq.musiqulapi.application.command.collab.recruit
 
+import arrow.core.Either
+import arrow.core.raise.either
+import arrow.core.raise.ensure
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.collab.recruitment.*
 import msq.musiqulapi.domain.model.player.PlayerId
+import msq.musiqulapi.domain.model.player.PlayerProfileRepository
 import msq.musiqulapi.domain.model.util.Gender
 import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
@@ -21,13 +25,16 @@ class RecruitCommandService(
   val domainEventIdFactory: IdFactory<DomainEventId>,
   val recruitmentIdFactory: IdFactory<RecruitmentId>,
   val repository: RecruitmentRepository,
+  val playerProfileRepository: PlayerProfileRepository,
   // ドメインイベント発行
   val eventPublisher: ApplicationEventPublisher,
 ) {
-  fun recruit(input: RecruitCommandInput): RecruitCommandOutput {
+  fun recruit(input: RecruitCommandInput): Either<RecruitError, RecruitCommandOutput> = either {
+    val owner = PlayerId.from(input.owner)
+    ensure(playerProfileRepository.exists(owner)) { RecruitError.ProfileRequired }
     val recruitCommand =
       RecruitCommand(
-        PlayerId.from(input.owner),
+        owner,
         input.ownerInstruments.map { i -> Instrument.valueOf(i.name) },
         SongTitle(input.songTitle),
         Artist(input.artist),
@@ -79,7 +86,7 @@ class RecruitCommandService(
     // ドメインイベントを発行する
     recruitment.occurredEvents.forEach { e -> eventPublisher.publishEvent(e) }
 
-    return RecruitCommandOutput(recruitment.id.value)
+    RecruitCommandOutput(recruitment.id.value)
   }
 }
 

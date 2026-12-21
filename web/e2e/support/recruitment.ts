@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
-export async function createRecruitment(page: Page, name: string, songTitle: string, parts: [instrument: string, count: number][]) {
-  await page.goto("/collab/recruitment");
+type Part = [instrument: string, count: number];
+
+export async function fillRecruitment(page: Page, name: string, songTitle: string, parts: Part[]) {
   await page.getByRole("textbox", { name: "コラボ名", exact: true }).fill(name);
   await page.getByRole("textbox", { name: "曲名", exact: true }).fill(songTitle);
   for (const [index, [instrument, count]] of parts.entries()) {
@@ -13,6 +14,11 @@ export async function createRecruitment(page: Page, name: string, songTitle: str
   await page.keyboard.press("PageDown");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "内容を確認する" }).click();
+}
+
+export async function createRecruitment(page: Page, name: string, songTitle: string, parts: Part[]) {
+  await page.goto("/collab/recruitment");
+  await fillRecruitment(page, name, songTitle, parts);
   await page.getByRole("button", { name: "この内容で作成する" }).click();
   await expect(page.getByText("募集を作成しました！")).toBeVisible();
 }

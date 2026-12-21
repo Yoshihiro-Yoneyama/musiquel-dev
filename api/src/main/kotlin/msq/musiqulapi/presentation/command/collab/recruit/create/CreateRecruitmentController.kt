@@ -3,6 +3,10 @@ package msq.musiqulapi.presentation.command.collab.recruit.create
 import msq.musiqulapi.presentation.auth.playerId
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
+import msq.musiqulapi.domain.model.collab.recruitment.RecruitError
+import msq.musiqulapi.presentation.command.collab.application.ErrorResponse
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
@@ -16,7 +20,7 @@ class CreateRecruitmentController(val recruitmentCommandService: RecruitCommandS
   fun create(
     @RequestBody request: CreateRecruitCommandRequest,
     principal: Principal,
-  ): CreateRecruitmentResponse {
+  ): ResponseEntity<Any> {
     // 募集のオーナーはクライアントの申告ではなく、ログイン中のプレイヤーとする
     val input = RecruitCommandInput(
       principal.playerId(),
@@ -89,8 +93,15 @@ class CreateRecruitmentController(val recruitmentCommandService: RecruitCommandS
       },
       request.memo,
       )
-    val output = recruitmentCommandService.recruit(input)
-    return CreateRecruitmentResponse(output.id)
+    return recruitmentCommandService.recruit(input).fold(
+      { error ->
+        when (error) {
+          RecruitError.ProfileRequired ->
+            ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse("PROFILE_REQUIRED"))
+        }
+      },
+      { output -> ResponseEntity.ok(CreateRecruitmentResponse(output.id)) },
+    )
   }
 }
 

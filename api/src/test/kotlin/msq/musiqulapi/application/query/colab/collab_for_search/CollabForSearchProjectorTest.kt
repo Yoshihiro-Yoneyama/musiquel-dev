@@ -5,6 +5,8 @@ package msq.musiqulapi.application.query.colab.collab_for_search
 import msq.musiqulapi.DatabaseTest
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
+import msq.musiqulapi.application.command.player.RegisterProfileInput
+import msq.musiqulapi.application.command.player.RegisterProfileService
 import msq.musiqulapi.domain.DomainEventId
 import msq.musiqulapi.domain.model.collab.recruitment.Artist
 import msq.musiqulapi.domain.model.collab.recruitment.DeadLine
@@ -34,6 +36,8 @@ class CollabForSearchProjectorTest : DatabaseTest() {
 
   @Autowired lateinit var projector: CollabForSearchProjector
 
+  @Autowired lateinit var registerProfileService: RegisterProfileService
+
   @Autowired lateinit var dsl: DSLContext
 
   private val t = RecruitmentForSearchTable
@@ -42,6 +46,9 @@ class CollabForSearchProjectorTest : DatabaseTest() {
   private fun newPlayer(): UUID {
     val id = UUID.randomUUID()
     dsl.execute("insert into musiqul_command.player (player_id) values (?)", id)
+    registerProfileService.save(
+      RegisterProfileInput(id, "募集者", 1995, true, listOf(Instrument.GUITAR), ""),
+    )
     return id
   }
 
@@ -68,7 +75,8 @@ class CollabForSearchProjectorTest : DatabaseTest() {
         ),
         memo = "よろしくお願いします",
       ),
-    ).id
+    ).getOrNull()!!
+    .id
 
   private fun row(id: UUID) = dsl.selectFrom(t.TABLE).where(t.RECRUITMENT_ID.eq(id)).fetchOne()!!
 

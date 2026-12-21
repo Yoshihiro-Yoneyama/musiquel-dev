@@ -34,7 +34,7 @@ cd api && SERVER_PORT=34962 ./gradlew bootRun --args='--spring.profiles.active=l
 | GET | `/api/me` | 必要 | ログイン中の利用者（`{ playerId, profile }`）。プロフィールを登録していなければ `profile` は `null` |
 | GET | `/api/players/{id}` | 必要 | 利用者の公開プロフィール（`{ playerId, name, generation, instruments, introduction, collabCount }`）。`generation` は生まれた年を公開していなければ `null`、`collabCount` は承認された応募の数（自分の募集は数えない）。生まれた年そのものは返さない。プロフィールを登録していなければ 404 |
 | PUT | `/api/me/profile` | 必要 | プロフィールを登録する（登録済みなら書き換える）。ボディは `{ name, birthYear, birthYearPublic, instruments, introduction }`。名前は 1〜20 文字、生まれた年は 1900 年から今年まで、楽器は 1 つ以上、自己紹介は 500 文字まで。合わなければ 400 |
-| POST | `/api/recruitments` | 必要 | 募集を作成し、`{ id }` を返す。オーナーはログイン中のプレイヤー |
+| POST | `/api/recruitments` | 必要 | 募集を作成し、`{ id }` を返す。オーナーはログイン中のプレイヤー。プロフィールを登録していなければ 403 `{ error: "PROFILE_REQUIRED" }` |
 | GET | `/api/recruitments` | 必要 | 募集中で締め切り前の募集を、締切日の近い順に 20 件ずつ返す（`{ items, nextCursor }`）。絞り込みは `keyword`（コラボ名・曲名・アーティスト名の部分一致）、`genres`・`instruments`・`generations`・`genders`（同じ名前を複数渡すと、どれかが一致）。年齢と性別は、指定していない募集も含める。続きは `nextCursor` を `cursor` に渡す。`ownerId` は募集者の ID、`ownerName` は募集者のプロフィールの名前（登録していなければ `null`）、`mine` は自分の募集か、`applied` は自分が承認待ちか参加中の応募をしているか。`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数） |
 | GET | `/api/recruitments/{id}` | 必要 | 募集中で締め切り前の募集を 1 件（項目は一覧と同じ）。なければ 404 |
 | POST | `/api/recruitments/{id}/applications` | 必要 | 募集に応募する。ボディは `{ instrument }`（募集している楽器）。成功は 201 `{ id }`。失敗は `{ error }` を返す：プロフィールを登録していない 403 `PROFILE_REQUIRED`、募集がない 404 `RECRUITMENT_NOT_FOUND`、募集中でない・締め切りが過ぎた 409 `RECRUITMENT_NOT_OPEN`、自分の募集 403 `OWN_RECRUITMENT`、募集していない楽器 400 `INSTRUMENT_NOT_RECRUITED`、承認待ちか参加中の応募がすでにある 409 `ALREADY_APPLIED`、その楽器の参加人数が埋まった 409 `PART_FILLED` |
@@ -163,6 +163,7 @@ sequenceDiagram
   participant P as CollabForSearchProjector<br/>（application/query）
 
   C->>S: recruit(RecruitCommandInput)
+  S->>S: オーナーのプロフィールがあるか確かめる（なければ RecruitError.ProfileRequired）
   S->>A: Recruitment.recruit(RecruitCommand)
   A-->>S: 集約（occurredEvents に RecruitedEvent）
   S->>R: save(recruitment)
@@ -170,10 +171,10 @@ sequenceDiagram
   S->>E: publishEvent(RecruitedEvent)
   E->>P: putRecruitment(event)
   P->>P: リードモデルを保存（未実装）
-  S-->>C: RecruitCommandOutput(id)
+  S-->>C: RecruitCommandOutput(id) か RecruitError
 ```
 
-1. コントローラーは、募集のオーナーをリクエストのボディではなく、ログイン中のプレイヤー（`principal`）から決めます
+1. コントローラーは、募集のオーナーをリクエストのボディではなく、ログイン中のプレイヤー（`principal`）から決めます。サービスが `RecruitError.ProfileRequired` を返したら 403 `PROFILE_REQUIRED` にします
 2. `Recruitment.recruit` は集約を作り、発生したドメインイベント（`RecruitedEvent`）を `occurredEvents` に持たせます
 3. アプリケーションサービスは、集約を保存したあとで `occurredEvents` のイベントを発行します
 4. クエリ側のプロジェクター（`CollabForSearchProjector`）がイベントを受けて、リードモデルを更新します

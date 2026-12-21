@@ -35,9 +35,11 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
 
   @Autowired lateinit var dsl: DSLContext
 
-  private fun newPlayer(): UUID = UUID.randomUUID().also {
-    dsl.execute("insert into musiqul_command.player (player_id) values (?)", it)
-  }
+  private fun newPlayer(name: String = "利用者", birthYearPublic: Boolean = true): UUID =
+    UUID.randomUUID().also {
+      dsl.execute("insert into musiqul_command.player (player_id) values (?)", it)
+      registerProfile(it, name, birthYearPublic)
+    }
 
   private fun registerProfile(player: UUID, name: String, birthYearPublic: Boolean) {
     registerProfileService.save(
@@ -68,7 +70,8 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
           recruitedInstruments = mapOf(InstrumentType.GUITAR to 1, InstrumentType.DRUM to 2),
           memo = "",
         ),
-      ).id
+      ).getOrNull()!!
+      .id
 
   private fun apply(
     recruitment: UUID,
@@ -76,8 +79,7 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
     name: String = "応募者",
     birthYearPublic: Boolean = true,
   ): Pair<UUID, UUID> {
-    val applicant = newPlayer()
-    registerProfile(applicant, name, birthYearPublic)
+    val applicant = newPlayer(name, birthYearPublic)
     val id = applicationCommandService.apply(recruitment, applicant, instrument).getOrNull()!!
     return applicant to id
   }

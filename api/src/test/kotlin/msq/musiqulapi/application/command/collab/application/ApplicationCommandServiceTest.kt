@@ -81,7 +81,8 @@ class ApplicationCommandServiceTest : DatabaseTest() {
         recruitedInstruments = mapOf(InstrumentType.DRUM to 2),
         memo = "",
       ),
-    ).id
+    ).getOrNull()!!
+    .id
 
   @Test
   fun 応募すると自分の応募の一覧に承認待ちで出て募集の一覧では応募済みになる() {
@@ -245,7 +246,8 @@ class ApplicationCommandServiceTest : DatabaseTest() {
             recruitedInstruments = mapOf(InstrumentType.DRUM to 1, InstrumentType.GUITAR to 1),
             memo = "",
           ),
-        ).id
+        ).getOrNull()!!
+        .id
     val id = sut.apply(recruitment, newPlayer(), Instrument.DRUM).getOrNull()!!
     sut.approve(id, owner)
 

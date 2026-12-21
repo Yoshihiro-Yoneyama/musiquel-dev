@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fillProfile, loginAsNewPlayer, loginWithGoogle, uniqueEmail } from "./support/login";
-import { createDrumRecruitment } from "./support/recruitment";
+import { createDrumRecruitment, fillRecruitment } from "./support/recruitment";
 
 function expectRegistrationReturningTo(page: Page, next: string) {
   return expect(page).toHaveURL((url) => url.pathname === "/profile/register" && url.searchParams.get("next") === next);
@@ -9,6 +9,18 @@ function expectRegistrationReturningTo(page: Page, next: string) {
 async function submitRegistration(page: Page) {
   await fillProfile(page);
   await page.getByRole("button", { name: "登録する" }).click();
+}
+
+/** 画面の側では登録が済んでいるように見せる（登録の画面へ移す前の確かめをすり抜けたときの、api の断りを確かめるため） */
+function pretendProfileRegistered(page: Page) {
+  return page.route("**/api/me", (route) =>
+    route.fulfill({
+      json: {
+        playerId: crypto.randomUUID(),
+        profile: { name: "偽の利用者", birthYear: 1995, birthYearPublic: true, instruments: ["DRUM"], introduction: "" },
+      },
+    }),
+  );
 }
 
 test("プロフィールがなくても募集の一覧と詳細を見られ、応募しようとすると登録してから応募の画面へ戻る", async ({ page }) => {
@@ -31,15 +43,7 @@ test("プロフィールがなくても募集の一覧と詳細を見られ、�
   await applyLink.click();
   await expectRegistrationReturningTo(page, applyPath);
 
-  // 登録の画面へ移す前の確かめをすり抜けても、api が応募を断り、登録へ案内する
-  await page.route("**/api/me", (route) =>
-    route.fulfill({
-      json: {
-        playerId: crypto.randomUUID(),
-        profile: { name: "偽の利用者", birthYear: 1995, birthYearPublic: true, instruments: ["DRUM"], introduction: "" },
-      },
-    }),
-  );
+  await pretendProfileRegistered(page);
   await page.goto(applyPath);
   await page.getByRole("combobox", { name: "楽器" }).selectOption("DRUM");
   await page.getByRole("button", { name: "応募する" }).click();
@@ -53,6 +57,36 @@ test("プロフィールがなくても募集の一覧と詳細を見られ、�
   await page.getByRole("combobox", { name: "楽器" }).selectOption("DRUM");
   await page.getByRole("button", { name: "応募する" }).click();
   await expect(page.getByText("応募が完了しました！")).toBeVisible();
+});
+
+test("プロフィールがないとメンバーを募集する画面は登録の画面になり、登録すると募集の作成の画面へ戻る", async ({ page }) => {
+  await loginWithGoogle(page, uniqueEmail());
+  await page.getByRole("link", { name: "メンバーを募集する" }).click();
+  await expectRegistrationReturningTo(page, "/collab/recruitment");
+
+  await submitRegistration(page);
+  await expect(page).toHaveURL(/\/collab\/recruitment$/);
+  await expect(page).toHaveTitle("メンバーを募集する | musiqul");
+});
+
+test("プロフィールがないまま募集を作ろうとすると api が断って登録へ案内し、登録すると入力した内容のまま作れる", async ({ page }) => {
+  const id = `${Date.now()}`;
+  await loginWithGoogle(page, uniqueEmail());
+  await pretendProfileRegistered(page);
+  await page.goto("/collab/recruitment");
+  await fillRecruitment(page, `E2E 登録前の募集 ${id}`, `登録前の曲 ${id}`, [["DRUM", 1]]);
+  await page.getByRole("button", { name: "この内容で作成する" }).click();
+  await expect(page.getByText("募集するには、プロフィールの登録が必要です。")).toBeVisible();
+  await page.unrouteAll();
+  await page.getByRole("link", { name: "プロフィールを登録する" }).click();
+  await expectRegistrationReturningTo(page, "/collab/recruitment");
+
+  await submitRegistration(page);
+  await expect(page).toHaveURL(/\/collab\/recruitment$/);
+  await expect(page.getByRole("textbox", { name: "コラボ名", exact: true })).toHaveValue(`E2E 登録前の募集 ${id}`);
+  await page.getByRole("button", { name: "内容を確認する" }).click();
+  await page.getByRole("button", { name: "この内容で作成する" }).click();
+  await expect(page.getByText("募集を作成しました！")).toBeVisible();
 });
 
 test("プロフィールがないと、ホームのほかの画面は URL で開いてもメニューから移っても登録の画面になる", async ({ page }) => {
