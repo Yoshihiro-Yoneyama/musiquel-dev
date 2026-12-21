@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginWithGoogle, registerProfile, uniqueEmail } from "./support/login";
+import { fillProfile, loginWithGoogle, uniqueEmail } from "./support/login";
 
 test.describe("ログイン", () => {
   test("未ログインで画面を開くとログイン画面へ移動する", async ({ page }) => {
@@ -9,15 +9,14 @@ test.describe("ログイン", () => {
     await expect(page.getByRole("heading", { level: 1, name: "ログイン" })).toBeVisible();
   });
 
-  test("初めてのログインではプロフィールを登録してから使え、2回目からはホームへ進む", async ({ page }) => {
+  test("初めてのログインでもホームへ進み、ホームのほかの画面はプロフィールを登録してから開ける", async ({ page }) => {
     const email = uniqueEmail();
     await loginWithGoogle(page, email);
-    await expect(page).toHaveURL(/\/profile\/register$/);
-    await expect(page).toHaveTitle("プロフィールの登録 | musiqul");
+    await expect(page).toHaveTitle("ホーム | musiqul");
 
-    // プロフィールが済むまでは、ほかの画面を開いても登録の画面へ戻る
     await page.goto("/collab/recruitment");
-    await expect(page).toHaveURL(/\/profile\/register$/);
+    await expect(page).toHaveURL(/\/profile\/register\?next=%2Fcollab%2Frecruitment$/);
+    await expect(page).toHaveTitle("プロフィールの登録 | musiqul");
 
     await page.getByRole("button", { name: "登録する" }).click();
     await expect(page.getByText("ユーザー名を入力してください")).toBeVisible();
@@ -27,8 +26,9 @@ test.describe("ログイン", () => {
     await page.getByRole("button", { name: "登録する" }).click();
     await expect(page.getByText(/生まれた年は1900年から\d{4}年までで入力してください/)).toBeVisible();
 
-    await registerProfile(page);
-    await page.goto("/collab/recruitment");
+    await fillProfile(page);
+    await page.getByRole("button", { name: "登録する" }).click();
+    await expect(page).toHaveURL(/\/collab\/recruitment$/);
     await expect(page).toHaveTitle("メンバーを募集する | musiqul");
 
     await page.getByRole("button", { name: "ログアウト" }).click();

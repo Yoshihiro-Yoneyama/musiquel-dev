@@ -30,6 +30,8 @@ class ApplicationController(private val service: ApplicationCommandService) {
       { error ->
         val (status, code) =
           when (error) {
+            ApplyError.ProfileRequired -> HttpStatus.FORBIDDEN to "PROFILE_REQUIRED"
+
             ApplyError.RecruitmentNotFound -> HttpStatus.NOT_FOUND to "RECRUITMENT_NOT_FOUND"
 
             ApplyError.RecruitmentNotOpen -> HttpStatus.CONFLICT to "RECRUITMENT_NOT_OPEN"

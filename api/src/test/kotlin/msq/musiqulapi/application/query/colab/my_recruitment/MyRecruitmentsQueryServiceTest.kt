@@ -70,8 +70,14 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
         ),
       ).id
 
-  private fun apply(recruitment: UUID, instrument: Instrument): Pair<UUID, UUID> {
+  private fun apply(
+    recruitment: UUID,
+    instrument: Instrument,
+    name: String = "応募者",
+    birthYearPublic: Boolean = true,
+  ): Pair<UUID, UUID> {
     val applicant = newPlayer()
+    registerProfile(applicant, name, birthYearPublic)
     val id = applicationCommandService.apply(recruitment, applicant, instrument).getOrNull()!!
     return applicant to id
   }
@@ -119,18 +125,21 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
   fun 応募者一覧は応募した順で名前と状況を返し世代は生まれた年を公開している人だけ出す() {
     val owner = newPlayer()
     val recruitment = recruit(owner)
-    val (publicApplicant, first) = apply(recruitment, Instrument.DRUM)
-    val (privateApplicant, second) = apply(recruitment, Instrument.GUITAR)
-    val (_, noProfile) = apply(recruitment, Instrument.DRUM)
-    registerProfile(publicApplicant, "公開さん", birthYearPublic = true)
-    registerProfile(privateApplicant, "非公開さん", birthYearPublic = false)
+    val (publicApplicant, first) =
+      apply(
+        recruitment,
+        Instrument.DRUM,
+        "公開さん",
+        birthYearPublic = true,
+      )
+    val (_, second) = apply(recruitment, Instrument.GUITAR, "非公開さん", birthYearPublic = false)
     applicationCommandService.reject(second, owner)
 
     val result = sut.findApplicants(recruitment, owner)!!
 
     assertEquals(recruitment, result.recruitment.id)
-    assertEquals(listOf(first, second, noProfile), result.applicants.map { it.applicationId })
-    val (a, b, c) = result.applicants
+    assertEquals(listOf(first, second), result.applicants.map { it.applicationId })
+    val (a, b) = result.applicants
     assertEquals("公開さん", a.name)
     assertEquals(publicApplicant, a.applicantId)
     assertEquals(Generation.TWENTIES, a.generation)
@@ -139,16 +148,13 @@ class MyRecruitmentsQueryServiceTest : DatabaseTest() {
     assertNull(b.generation)
     assertEquals(ApplicationStatus.REJECTED, b.status)
     assertEquals(Instrument.GUITAR, b.instrument)
-    assertNull(c.name)
-    assertNull(c.generation)
   }
 
   @Test
   fun 生まれた年を非公開に変えると応募者一覧の世代も消える() {
     val owner = newPlayer()
     val recruitment = recruit(owner)
-    val (applicant, _) = apply(recruitment, Instrument.DRUM)
-    registerProfile(applicant, "名前", birthYearPublic = true)
+    val (applicant, _) = apply(recruitment, Instrument.DRUM, "名前", birthYearPublic = true)
     registerProfile(applicant, "名前", birthYearPublic = false)
 
     assertNull(

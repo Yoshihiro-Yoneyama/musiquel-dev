@@ -9,5 +9,7 @@ interface PlayerIdentityRepository {
 interface PlayerProfileRepository {
   fun find(playerId: PlayerId): PlayerProfile?
 
+  fun exists(playerId: PlayerId): Boolean
+
   fun save(profile: PlayerProfile)
 }

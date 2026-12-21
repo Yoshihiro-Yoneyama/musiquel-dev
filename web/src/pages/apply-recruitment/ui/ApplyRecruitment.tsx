@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { fetchRecruitment, instrumentLabels, isPartFilled, RecruitmentCard, type Instrument, type RecruitmentListItem } from "@/entities/recruitment";
 import { NetworkError, UnauthorizedError } from "@/shared/api";
 import { routes } from "@/shared/config";
@@ -15,7 +16,8 @@ import { Select } from "@/shared/ui/select";
 import { ApplyRejectedError, applyToRecruitment, type ApplyErrorCode } from "../api/applyToRecruitment";
 import * as styles from "./ApplyRecruitment.css";
 
-const rejectedMessages: Record<ApplyErrorCode, string> = {
+const rejectedMessages: Record<ApplyErrorCode, ReactNode> = {
+  PROFILE_REQUIRED: <ProfileRequired />,
   RECRUITMENT_NOT_FOUND: "この募集は締め切られました。",
   RECRUITMENT_NOT_OPEN: "この募集は締め切られました。",
   OWN_RECRUITMENT: "自分の募集には応募できません。",
@@ -24,9 +26,22 @@ const rejectedMessages: Record<ApplyErrorCode, string> = {
   PART_FILLED: "選んだ楽器は、もう参加する人が決まりました。",
 };
 
+function ProfileRequired() {
+  // app ディレクトリの画面では null にならない
+  const pathname = usePathname()!;
+  return (
+    <>
+      応募するには、プロフィールの登録が必要です。
+      <Link href={routes.registerProfile(pathname)} className={styles.profileLink}>
+        プロフィールを登録する
+      </Link>
+    </>
+  );
+}
+
 type Loaded = { state: "loading" } | { state: "loaded"; recruitment: RecruitmentListItem | null } | { state: "error" };
 
-function cannotApplyReason(recruitment: RecruitmentListItem | null): string | null {
+function cannotApplyReason(recruitment: RecruitmentListItem | null): ReactNode {
   if (!recruitment) return rejectedMessages.RECRUITMENT_NOT_OPEN;
   if (recruitment.mine) return rejectedMessages.OWN_RECRUITMENT;
   if (recruitment.applied) return rejectedMessages.ALREADY_APPLIED;
@@ -74,7 +89,7 @@ export function ApplyRecruitment({ recruitmentId }: { recruitmentId: string }) {
   );
 }
 
-function CannotApply({ message }: { message: string }) {
+function CannotApply({ message }: { message: ReactNode }) {
   return (
     <div className={styles.form}>
       <ErrorMessage>{message}</ErrorMessage>
@@ -91,7 +106,7 @@ function ApplyForm({ recruitment, onApplied }: { recruitment: RecruitmentListIte
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [fieldError, setFieldError] = useState<string>();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ReactNode>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

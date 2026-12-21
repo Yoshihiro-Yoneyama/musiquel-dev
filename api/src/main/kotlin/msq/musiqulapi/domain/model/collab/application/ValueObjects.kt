@@ -24,6 +24,8 @@ enum class ApplicationStatus {
 }
 
 sealed interface ApplyError {
+  data object ProfileRequired : ApplyError
+
   data object RecruitmentNotFound : ApplyError
 
   /** 募集中でない、または締め切りが過ぎた */

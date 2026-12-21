@@ -2,6 +2,7 @@ import type { Instrument } from "@/entities/recruitment";
 import { HttpError, readErrorCode, request } from "@/shared/api";
 
 const APPLY_ERROR_CODES = [
+  "PROFILE_REQUIRED",
   "RECRUITMENT_NOT_FOUND",
   "RECRUITMENT_NOT_OPEN",
   "OWN_RECRUITMENT",

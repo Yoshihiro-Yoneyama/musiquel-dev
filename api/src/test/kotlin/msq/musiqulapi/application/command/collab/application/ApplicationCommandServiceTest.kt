@@ -6,6 +6,8 @@ import msq.musiqulapi.DatabaseTest
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.InstrumentType
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandService
+import msq.musiqulapi.application.command.player.RegisterProfileInput
+import msq.musiqulapi.application.command.player.RegisterProfileService
 import msq.musiqulapi.application.query.colab.RecruitedPart
 import msq.musiqulapi.application.query.colab.application.MyApplicationStatus
 import msq.musiqulapi.application.query.colab.application.MyApplicationsQueryService
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.Instant
+import java.time.Year
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -36,6 +39,8 @@ class ApplicationCommandServiceTest : DatabaseTest() {
 
   @Autowired lateinit var recruitCommandService: RecruitCommandService
 
+  @Autowired lateinit var registerProfileService: RegisterProfileService
+
   @Autowired lateinit var myApplications: MyApplicationsQueryService
 
   @Autowired lateinit var searchRecruitments: SearchRecruitmentsQueryService
@@ -44,9 +49,22 @@ class ApplicationCommandServiceTest : DatabaseTest() {
 
   @Autowired lateinit var dsl: DSLContext
 
-  private fun newPlayer(): UUID = UUID.randomUUID().also {
+  private fun newPlayerWithoutProfile(): UUID = UUID.randomUUID().also {
     dsl.execute("insert into musiqul_command.player (player_id) values (?)", it)
   }
+
+  private fun registerProfile(player: UUID) = registerProfileService.save(
+    RegisterProfileInput(
+      playerId = player,
+      name = "利用者",
+      birthYear = Year.now().value - 25,
+      birthYearPublic = true,
+      instruments = listOf(Instrument.DRUM),
+      introduction = "",
+    ),
+  )
+
+  private fun newPlayer(): UUID = newPlayerWithoutProfile().also(::registerProfile)
 
   private fun recruit(owner: UUID): UUID = recruitCommandService
     .recruit(
@@ -78,7 +96,7 @@ class ApplicationCommandServiceTest : DatabaseTest() {
     assertEquals(MyApplicationStatus.PENDING, item.status)
     assertEquals("コラボ", item.name)
     assertEquals(Instrument.DRUM, item.instrument)
-    assertNull(item.ownerName)
+    assertEquals("利用者", item.ownerName)
     assertTrue(searchRecruitments.findOpenNow(recruitment, applicant)!!.applied)
     assertFalse(searchRecruitments.findOpenNow(recruitment, applicant)!!.mine)
     assertTrue(searchRecruitments.findOpenNow(recruitment, owner)!!.mine)
@@ -108,6 +126,22 @@ class ApplicationCommandServiceTest : DatabaseTest() {
       ApplyError.RecruitmentNotFound,
       sut.apply(UUID.randomUUID(), applicant, Instrument.DRUM).leftOrNull(),
     )
+  }
+
+  @Test
+  fun プロフィールを登録するまでは応募できない() {
+    val recruitment = recruit(newPlayer())
+    val applicant = newPlayerWithoutProfile()
+
+    assertEquals(
+      ApplyError.ProfileRequired,
+      sut.apply(recruitment, applicant, Instrument.DRUM).leftOrNull(),
+    )
+    assertTrue(myApplications.list(applicant).isEmpty())
+    assertFalse(searchRecruitments.findOpenNow(recruitment, applicant)!!.applied)
+
+    registerProfile(applicant)
+    assertNull(sut.apply(recruitment, applicant, Instrument.DRUM).leftOrNull())
   }
 
   @Test

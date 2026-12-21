@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export function uniqueEmail(): string {
   return `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
@@ -30,25 +30,31 @@ export async function loginWithGoogle(page: Page, email: string) {
     await emailInput.fill(email);
     await popup.locator("#sign-in").click();
   }
-  // ログインが済むと、アプリがホームか登録の画面へ移す。それより先にほかの画面へ移ると、あとから上書きされる
-  await page.waitForURL((url) => url.pathname !== "/login");
+  // ログインが済むと、アプリがホームへ移す。それより先にほかの画面へ移ると、あとから上書きされる
+  await page.waitForURL((url) => url.pathname === "/");
 }
 
 type ProfileOptions = { birthYearPublic?: boolean; instrumentLabels?: string[]; introduction?: string };
 
-export async function registerProfile(
+/** 登録の画面と編集のダイアログのどちらのプロフィールの入力欄も埋める（form はその入力欄を囲む画面かダイアログ） */
+export async function fillProfile(
   page: Page,
   name = "E2E の利用者",
   { birthYearPublic = true, instrumentLabels = ["ギター"], introduction = "" }: ProfileOptions = {},
+  form: Page | Locator = page,
 ) {
-  await expect(page).toHaveURL(/\/profile\/register$/);
-  await page.getByRole("textbox", { name: "ユーザー名" }).fill(name);
-  await page.getByRole("textbox", { name: "生まれた年" }).fill("1995");
-  if (!birthYearPublic) await page.getByRole("checkbox", { name: "公開する" }).uncheck();
-  await page.getByRole("combobox", { name: "担当可能楽器" }).click();
+  await form.getByRole("textbox", { name: "ユーザー名" }).fill(name);
+  await form.getByRole("textbox", { name: "生まれた年" }).fill("1995");
+  if (!birthYearPublic) await form.getByRole("checkbox", { name: "公開する" }).uncheck();
+  await form.getByRole("combobox", { name: "担当可能楽器" }).click();
   for (const label of instrumentLabels) await page.getByRole("option", { name: label }).click();
   await page.keyboard.press("Escape");
-  if (introduction) await page.getByRole("textbox", { name: "自己紹介" }).fill(introduction);
+  if (introduction) await form.getByRole("textbox", { name: "自己紹介" }).fill(introduction);
+}
+
+export async function registerProfile(page: Page, name?: string, options?: ProfileOptions) {
+  await page.goto("/profile/register");
+  await fillProfile(page, name, options);
   await page.getByRole("button", { name: "登録する" }).click();
   await expect(page).toHaveURL(/\/$/);
 }

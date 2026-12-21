@@ -39,6 +39,9 @@ class PlayerProfileRepositoryImpl(private val dsl: DSLContext) : PlayerProfileRe
     )
   }
 
+  override fun exists(playerId: PlayerId): Boolean =
+    dsl.fetchExists(PLAYER_PROFILE, PLAYER_PROFILE.PLAYER_ID.eq(playerId.value))
+
   override fun save(profile: PlayerProfile) {
     val id = profile.playerId.value
     dsl
