@@ -3,6 +3,8 @@ import { recipe, type RecipeVariants } from "@vanilla-extract/recipes";
 import { vars } from "../theme";
 
 export const surface = createVar();
+export const surfaceHover = createVar();
+export const surfaceDisabled = createVar();
 export const focusBorder = createVar();
 export const focusText = createVar();
 
@@ -17,20 +19,32 @@ export const control = recipe({
     fontSize: vars.font.size16,
     selectors: {
       "&::placeholder": { color: vars.color.normal, opacity: 1 },
-      "&:hover:not(:focus, :disabled)": { backgroundColor: `color-mix(in srgb, ${surface} 70%, transparent)` },
+      "&:hover:not(:focus, :disabled)": { backgroundColor: surfaceHover },
       "&:focus": {
         outline: "none",
         borderColor: focusBorder,
         color: focusText,
-        backgroundColor: `color-mix(in srgb, ${surface} 70%, transparent)`,
+        backgroundColor: surfaceHover,
       },
-      "&:disabled": { backgroundColor: `color-mix(in srgb, ${surface} 40%, transparent)`, cursor: "not-allowed" },
+      "&:disabled": { backgroundColor: surfaceDisabled, cursor: "not-allowed" },
     },
   },
   variants: {
     tone: {
-      dark: { vars: { [surface]: vars.color.surface } },
-      light: { vars: { [surface]: vars.color.surfaceRaised } },
+      dark: {
+        vars: {
+          [surface]: vars.color.surface,
+          [surfaceHover]: vars.color.surfaceHover,
+          [surfaceDisabled]: vars.color.surfaceDisabled,
+        },
+      },
+      light: {
+        vars: {
+          [surface]: vars.color.surfaceRaised,
+          [surfaceHover]: vars.color.surfaceRaisedHover,
+          [surfaceDisabled]: vars.color.surfaceRaisedDisabled,
+        },
+      },
     },
     size: {
       large: { height: vars.size.controlLarge, padding: "0 9px", borderRadius: vars.radius.small, lineHeight: "16px" },
@@ -63,7 +77,7 @@ export const textArea = style({
   borderRadius: vars.radius.medium,
   lineHeight: "24px",
   resize: "none",
-  boxShadow: "0 4px 2px rgba(0, 0, 0, 0.25)",
+  boxShadow: vars.shadow.raised,
   scrollbarColor: `${vars.color.normal} ${vars.color.shadow}`,
   scrollbarWidth: "thin",
 });

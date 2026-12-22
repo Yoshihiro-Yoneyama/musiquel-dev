@@ -8,7 +8,7 @@ export const table = style({ width: "100%", borderCollapse: "separate", borderSp
 
 export const headerCell = style({
   padding: `0 ${vars.space["2"]}`,
-  fontSize: "12px",
+  fontSize: vars.font.size12,
   fontWeight: vars.font.weightRegular,
   lineHeight: "18px",
   color: vars.color.text,

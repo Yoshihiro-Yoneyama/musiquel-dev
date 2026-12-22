@@ -18,6 +18,6 @@ export const popup = style({
   zIndex: 10,
   top: `calc(100% + ${vars.space["2"]})`,
   left: 0,
-  boxShadow: "0 4px 2px rgba(0, 0, 0, 0.25)",
+  boxShadow: vars.shadow.raised,
   borderRadius: vars.radius.large,
 });

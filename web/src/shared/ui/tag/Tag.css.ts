@@ -11,7 +11,7 @@ export const tag = recipe({
     alignItems: "center",
     border: `1px solid ${vars.color.text}`,
     borderRadius: vars.radius.small,
-    boxShadow: "0 4px 4px rgba(0, 0, 0, 0.25)",
+    boxShadow: vars.shadow.raised,
     color: vars.color.text,
     whiteSpace: "nowrap",
   },

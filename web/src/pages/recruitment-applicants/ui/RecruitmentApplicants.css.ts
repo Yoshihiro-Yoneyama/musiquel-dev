@@ -6,7 +6,7 @@ import { vars } from "@/shared/ui/theme";
 export const root = style({ display: "flex", flexDirection: "column", gap: vars.space["5"], paddingTop: vars.space["2"] });
 
 export const back = style({
-  fontSize: "10px",
+  fontSize: vars.font.size10,
   color: vars.color.text,
   textDecoration: "none",
   selectors: { "&:hover": { textDecoration: "underline" } },

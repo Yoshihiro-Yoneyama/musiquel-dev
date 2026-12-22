@@ -24,7 +24,7 @@ export const collabCount = style({
 
 export const count = style({
   margin: `0 ${vars.space["1"]} 0 ${vars.space["2"]}`,
-  fontSize: "18px",
+  fontSize: vars.font.size18,
   fontWeight: vars.font.weightBold,
   letterSpacing: 0,
 });
