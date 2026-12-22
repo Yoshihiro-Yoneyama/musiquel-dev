@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GET /api/recruitments の keyset ページングを TLC で検証する。
-# 4 つの設定を順に実行し、それぞれが期待どおり（通る、または特定の不変条件が破れる）かを確かめる。
+# 5 つの設定を順に実行し、それぞれが期待どおり（通る、または特定の不変条件が破れる）かを確かめる。
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -23,6 +23,7 @@ checks=(
   "WithEdit.cfg|NoDuplicate|締切日の編集を含めると、同じ募集が 2 回返ることがある"
   "Literal.cfg|NoMissLiteral|読んだ位置より前に後から追加された募集は返らない（keyset 方式の性質）"
   "BrokenTieBreak.cfg|NoMissForStable|壊した版：カーソルを締切日だけで比べると、同じ締切日の募集が抜ける"
+  "IgnoreFill.cfg|NoMissIgnoringFill|楽器で絞り込むと、読んでいる間にパートが埋まった募集は返らないことがある"
 )
 
 status=0
