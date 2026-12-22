@@ -11,7 +11,7 @@ export function AppSidebar() {
   return (
     <header className={styles.root}>
       <Link href={routes.home} className={styles.brand}>
-        Musiqle
+        Musiquel
       </Link>
       <nav aria-label="メインメニュー" className={styles.actions}>
         <ButtonLink href={routes.createRecruitment} fullWidth className={styles.actionButton}>

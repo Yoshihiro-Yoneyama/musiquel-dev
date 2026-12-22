@@ -1,6 +1,6 @@
-# musiqul-web
+# musiquel-web
 
-musiqul のフロントエンドです。Next.js（App Router）で作り、アーキテクチャには [Feature-Sliced Design（FSD）](https://feature-sliced.design/) を採用しています。
+Musiquel のフロントエンドです。Next.js（App Router）で作り、アーキテクチャには [Feature-Sliced Design（FSD）](https://feature-sliced.design/) を採用しています。
 
 ## 起動
 

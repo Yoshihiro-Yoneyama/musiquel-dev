@@ -8,7 +8,7 @@ test("作った募集がホームに出て、キーワードで絞り込み、�
   await createDrumRecruitment(page, `E2E ホームの募集 ${id}`, `ホームの曲 ${id}`);
 
   await page.goto("/");
-  await expect(page).toHaveTitle("ホーム | musiqul");
+  await expect(page).toHaveTitle("ホーム | Musiquel");
   const search = page.getByRole("complementary", { name: "募集の検索" });
   const list = page.getByRole("region", { name: "募集の一覧" });
 

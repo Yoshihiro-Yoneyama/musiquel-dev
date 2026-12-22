@@ -10,7 +10,7 @@ export function LoginPage() {
   return (
     <main className={styles.root}>
       <div className={styles.column}>
-        <p className={styles.logo}>Musiqle</p>
+        <p className={styles.logo}>Musiquel</p>
         <PageTitle>ログイン</PageTitle>
         <GoogleLoginButton />
       </div>

@@ -5,18 +5,18 @@ test.describe("ログイン", () => {
   test("未ログインで画面を開くとログイン画面へ移動する", async ({ page }) => {
     await page.goto("/collab/recruitment");
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page).toHaveTitle("ログイン | musiqul");
+    await expect(page).toHaveTitle("ログイン | Musiquel");
     await expect(page.getByRole("heading", { level: 1, name: "ログイン" })).toBeVisible();
   });
 
   test("初めてのログインでもホームへ進み、ホームのほかの画面はプロフィールを登録してから開ける", async ({ page }) => {
     const email = uniqueEmail();
     await loginWithGoogle(page, email);
-    await expect(page).toHaveTitle("ホーム | musiqul");
+    await expect(page).toHaveTitle("ホーム | Musiquel");
 
     await page.goto("/collab/recruitment");
     await expect(page).toHaveURL(/\/profile\/register\?next=%2Fcollab%2Frecruitment$/);
-    await expect(page).toHaveTitle("プロフィールの登録 | musiqul");
+    await expect(page).toHaveTitle("プロフィールの登録 | Musiquel");
 
     await page.getByRole("button", { name: "登録する" }).click();
     await expect(page.getByText("ユーザー名を入力してください")).toBeVisible();
@@ -29,13 +29,13 @@ test.describe("ログイン", () => {
     await fillProfile(page);
     await page.getByRole("button", { name: "登録する" }).click();
     await expect(page).toHaveURL(/\/collab\/recruitment$/);
-    await expect(page).toHaveTitle("メンバーを募集する | musiqul");
+    await expect(page).toHaveTitle("メンバーを募集する | Musiquel");
 
     await page.getByRole("button", { name: "ログアウト" }).click();
     await expect(page).toHaveURL(/\/login$/);
 
     await loginWithGoogle(page, email);
     await expect(page).toHaveURL(/\/$/);
-    await expect(page).toHaveTitle("ホーム | musiqul");
+    await expect(page).toHaveTitle("ホーム | Musiquel");
   });
 });

@@ -1,6 +1,6 @@
-# musiqul-api
+# musiquel-api
 
-musiqul のバックエンドです。Kotlin と Spring Boot（WebFlux）で作っています。構成には、ドメイン駆動設計（DDD）のオニオンアーキテクチャと、コマンドとクエリを分ける CQRS を採用しています。
+Musiquel のバックエンドです。Kotlin と Spring Boot（WebFlux）で作っています。構成には、ドメイン駆動設計（DDD）のオニオンアーキテクチャと、コマンドとクエリを分ける CQRS を採用しています。
 
 | 対象 | バージョン |
 |---|---|

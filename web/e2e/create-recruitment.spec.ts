@@ -4,13 +4,13 @@ import { createRecruitment, fillRecruitment, sendDeadlineAsPast } from "./suppor
 
 test("募集を入力・確認して作成し、ログアウトできる", async ({ page }) => {
   await loginAsNewPlayer(page);
-  await expect(page).toHaveTitle("ホーム | musiqul");
+  await expect(page).toHaveTitle("ホーム | Musiquel");
 
   await page
     .getByRole("navigation", { name: "メインメニュー" })
     .getByRole("link", { name: "メンバーを募集する" })
     .click();
-  await expect(page).toHaveTitle("メンバーを募集する | musiqul");
+  await expect(page).toHaveTitle("メンバーを募集する | Musiquel");
 
   await page.getByRole("button", { name: "内容を確認する" }).click();
   await expect(page.getByText("コラボ名を入力してください")).toBeVisible();
@@ -38,7 +38,7 @@ test("募集を入力・確認して作成し、ログアウトできる", async
   await page.getByRole("textbox", { name: "自由入力欄", exact: true }).fill("よろしくお願いします");
   await page.getByRole("button", { name: "内容を確認する" }).click();
 
-  await expect(page).toHaveTitle("募集内容の確認 | musiqul");
+  await expect(page).toHaveTitle("募集内容の確認 | Musiquel");
   await expect(page.getByText("E2E テストの募集")).toBeVisible();
   await expect(page.getByText("ドラム 1人")).toBeVisible();
 
@@ -58,7 +58,7 @@ test("確認の画面を開いているうちに締切日が過ぎると、作�
   await loginAsNewPlayer(page);
   await page.goto("/collab/recruitment");
   await fillRecruitment(page, "E2E 締切の過ぎた募集", "締切の曲", [["DRUM", 1]]);
-  await expect(page).toHaveTitle("募集内容の確認 | musiqul");
+  await expect(page).toHaveTitle("募集内容の確認 | Musiquel");
 
   await sendDeadlineAsPast(page);
   await page.getByRole("button", { name: "この内容で作成する" }).click();

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { fontVariables } from "../styles";
 
 export const metadata: Metadata = {
-  title: { default: "musiqul", template: "%s | musiqul" },
+  title: { default: "Musiquel", template: "%s | Musiquel" },
   description: "一緒に演奏する仲間を募集・参加できるサービス",
 };
 

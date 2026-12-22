@@ -1,5 +1,5 @@
-# musiqul-dev Makefile
-# Common development tasks for the musiqul project
+# musiquel-dev Makefile
+# Common development tasks for the Musiquel project
 
 .PHONY: help build test start stop restart web-reset clean setup migrate-up migrate-info migrate-validate migrate-clean db-seed db-reset db-dump db-restore dev-api dev-web dev lint jooq-generate
 
