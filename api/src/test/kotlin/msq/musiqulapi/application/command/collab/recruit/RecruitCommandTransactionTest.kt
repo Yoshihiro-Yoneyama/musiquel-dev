@@ -53,17 +53,22 @@ class RecruitCommandTransactionTest : DatabaseTest() {
     failingListener.fail = false
   }
 
-  private fun input(owner: UUID) = RecruitCommandInput(
+  private fun input(
+    owner: UUID,
+    name: String = "トランザクションのテスト",
+    deadline: Instant = Instant.now().plusSeconds(3600),
+    drums: Short = 1,
+  ) = RecruitCommandInput(
     owner = owner,
     ownerInstruments = listOf(RecruitCommandInput.InstrumentType.GUITAR),
     songTitle = "テストの曲",
     artist = "",
-    name = "トランザクションのテスト",
+    name = name,
     genre = listOf(RecruitCommandInput.MusicGenreType.ROCK),
-    deadline = Instant.now().plusSeconds(3600),
+    deadline = deadline,
     generations = setOf(RecruitCommandInput.GenerationType.TWENTIES),
     requiredGenders = emptySet(),
-    recruitedInstruments = mapOf(RecruitCommandInput.InstrumentType.DRUM to 1.toShort()),
+    recruitedInstruments = mapOf(RecruitCommandInput.InstrumentType.DRUM to drums),
     memo = "",
   )
 
@@ -126,5 +131,52 @@ class RecruitCommandTransactionTest : DatabaseTest() {
     assertNull(sut.recruit(input(owner)).leftOrNull())
     assertEquals(1, countRecruitments(owner))
     assertEquals(1, countRecruitments(owner, "musiqul_query.recruitment"))
+  }
+
+  private fun assertRefusedWithoutSaving(expected: RecruitError, input: RecruitCommandInput) {
+    assertEquals(expected, sut.recruit(input).leftOrNull())
+    assertEquals(0, countRecruitments(input.owner))
+    assertEquals(0, countRecruitments(input.owner, "musiqul_query.recruitment"))
+  }
+
+  @Test
+  fun 締切が過ぎた募集は作れず何も保存されない() {
+    val owner = newPlayer()
+
+    assertRefusedWithoutSaving(
+      RecruitError.DeadlinePassed,
+      input(owner, deadline = Instant.parse("2020-01-01T00:00:00Z")),
+    )
+  }
+
+  @Test
+  fun 名前が空や空白だけの募集は作れず何も保存されない() {
+    val owner = newPlayer()
+
+    for (name in listOf("", "   ", "\u3000")) {
+      assertRefusedWithoutSaving(RecruitError.InvalidName, input(owner, name = name))
+    }
+  }
+
+  @Test
+  fun 募集する人数が1から99の外なら作れず何も保存されない() {
+    val owner = newPlayer()
+
+    for (drums in listOf<Short>(0, -1, 100, 999)) {
+      assertRefusedWithoutSaving(
+        RecruitError.InvalidRecruitedInstruments,
+        input(owner, drums = drums),
+      )
+    }
+  }
+
+  @Test
+  fun 募集する人数は1から99までなら作れる() {
+    val owner = newPlayer()
+
+    assertNull(sut.recruit(input(owner, drums = 1)).leftOrNull())
+    assertNull(sut.recruit(input(owner, drums = 99)).leftOrNull())
+
+    assertEquals(2, countRecruitments(owner, "musiqul_query.recruitment"))
   }
 }

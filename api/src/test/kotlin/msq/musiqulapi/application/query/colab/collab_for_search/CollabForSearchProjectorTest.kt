@@ -22,7 +22,6 @@ import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.infrastructure.query.collab_for_search.RecruitmentForSearchTable
-import msq.musiqulapi.lib.NonEmptyMap
 import org.jooq.DSLContext
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -119,12 +118,12 @@ class CollabForSearchProjectorTest : DatabaseTest() {
         listOf(Instrument.PIANO),
         SongTitle(""),
         Artist("アーティスト"),
-        RecruitmentName("編集後"),
+        RecruitmentName.of("編集後").getOrNull()!!,
         listOf(MusicGenre.JAZZ),
         DeadLine(deadline),
         setOf(Generation.THIRTIES),
         setOf(Gender.OTHER),
-        RequiredInstrumentsAndCounts(NonEmptyMap(mapOf(Instrument.GUITAR to 3.toShort()))),
+        RequiredInstrumentsAndCounts.of(mapOf(Instrument.GUITAR to 3.toShort())).getOrNull()!!,
         Memo(""),
       ),
     )

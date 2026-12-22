@@ -47,12 +47,17 @@ class ApplicationTest {
     ownerInstruments = emptyList(),
     songTitle = SongTitle("曲"),
     artist = Artist(""),
-    name = RecruitmentName("コラボ"),
+    name = RecruitmentName.reconstruct("コラボ"),
     genres = emptyList(),
     deadline = DeadLine(deadline),
     requiredGenerations = emptySet(),
     requiredGenders = emptySet(),
-    recruitedInstruments = RequiredInstrumentsAndCounts(NonEmptyMap(mapOf(Instrument.DRUM to 1))),
+    recruitedInstruments =
+    RequiredInstrumentsAndCounts.reconstruct(
+      NonEmptyMap(
+        mapOf(Instrument.DRUM to 1),
+      ),
+    ),
     memo = Memo(""),
     recruitmentStatus = status,
     deleted = false,

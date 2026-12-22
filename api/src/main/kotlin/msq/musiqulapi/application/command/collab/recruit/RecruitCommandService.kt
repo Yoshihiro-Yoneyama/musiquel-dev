@@ -12,10 +12,11 @@ import msq.musiqulapi.domain.model.util.Generation
 import msq.musiqulapi.domain.model.util.Instrument
 import msq.musiqulapi.domain.model.util.MusicGenre
 import msq.musiqulapi.lib.IdFactory
-import msq.musiqulapi.lib.NonEmptyMap
+import msq.musiqulapi.lib.trimWhitespace
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
 import java.time.Instant
 import java.util.*
 
@@ -28,6 +29,7 @@ class RecruitCommandService(
   val playerProfileRepository: PlayerProfileRepository,
   // ドメインイベント発行
   val eventPublisher: ApplicationEventPublisher,
+  private val clock: Clock,
 ) {
   fun recruit(input: RecruitCommandInput): Either<RecruitError, RecruitCommandOutput> = either {
     val owner = PlayerId.from(input.owner)
@@ -36,9 +38,9 @@ class RecruitCommandService(
       RecruitCommand(
         owner,
         input.ownerInstruments.map { i -> Instrument.valueOf(i.name) },
-        SongTitle(input.songTitle),
-        Artist(input.artist),
-        RecruitmentName(input.name),
+        SongTitle(input.songTitle.trimWhitespace()),
+        Artist(input.artist.trimWhitespace()),
+        RecruitmentName.of(input.name).bind(),
         input.genre.map { g -> MusicGenre.valueOf(g.name) },
         DeadLine(input.deadline),
         input.generations
@@ -66,21 +68,22 @@ class RecruitCommandService(
               RecruitCommandInput.RequiredGenderType.OTHER -> Gender.OTHER
             }
           }.toSet(),
-        RequiredInstrumentsAndCounts(
-          NonEmptyMap(
+        RequiredInstrumentsAndCounts
+          .of(
             input.recruitedInstruments.entries.associate { e ->
               Pair(Instrument.valueOf(e.key.name), e.value)
             },
-          ),
-        ),
-        Memo(input.memo),
+          ).bind(),
+        Memo(input.memo.trimWhitespace()),
       )
     val recruitment =
-      Recruitment.recruit(
-        domainEventIdFactory,
-        recruitmentIdFactory,
-        recruitCommand,
-      )
+      Recruitment
+        .recruit(
+          domainEventIdFactory,
+          recruitmentIdFactory,
+          recruitCommand,
+          clock.instant(),
+        ).bind()
     repository.save(recruitment)
 
     // ドメインイベントを発行する

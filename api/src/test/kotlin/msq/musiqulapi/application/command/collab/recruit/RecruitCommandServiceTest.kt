@@ -19,7 +19,9 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.context.ApplicationEventPublisher
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 import java.util.UUID
 
 class RecruitCommandServiceTest {
@@ -28,6 +30,7 @@ class RecruitCommandServiceTest {
   private val repository: RecruitmentRepository = mock()
   private val playerProfileRepository: PlayerProfileRepository = mock()
   private val eventPublisher: ApplicationEventPublisher = mock()
+  private val now = Instant.parse("2026-12-05T00:00:00Z")
 
   private val sut =
     RecruitCommandService(
@@ -36,6 +39,7 @@ class RecruitCommandServiceTest {
       repository,
       playerProfileRepository,
       eventPublisher,
+      Clock.fixed(now, ZoneOffset.UTC),
     )
 
   @BeforeEach
@@ -54,7 +58,7 @@ class RecruitCommandServiceTest {
     name: String = "Test Recruitment",
     genre: List<RecruitCommandInput.MusicGenreType> =
       listOf(RecruitCommandInput.MusicGenreType.ROCK),
-    deadline: Instant = Instant.now().plusSeconds(3600),
+    deadline: Instant = now.plusSeconds(3600),
     generations: Set<RecruitCommandInput.GenerationType> =
       setOf(RecruitCommandInput.GenerationType.TWENTIES),
     requiredGenders: Set<RecruitCommandInput.RequiredGenderType> =

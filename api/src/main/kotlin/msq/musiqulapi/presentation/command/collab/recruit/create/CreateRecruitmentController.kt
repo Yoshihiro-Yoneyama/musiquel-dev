@@ -10,6 +10,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.core.JsonParser
+import tools.jackson.core.JsonToken
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.annotation.JsonDeserialize
 import java.security.Principal
 import java.time.Instant
 import java.util.*
@@ -98,6 +103,10 @@ class CreateRecruitmentController(val recruitmentCommandService: RecruitCommandS
         when (error) {
           RecruitError.ProfileRequired ->
             ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse("PROFILE_REQUIRED"))
+          RecruitError.DeadlinePassed ->
+            ResponseEntity.badRequest().body(ErrorResponse("DEADLINE_PASSED"))
+          RecruitError.InvalidName, RecruitError.InvalidRecruitedInstruments ->
+            ResponseEntity.badRequest().body(ErrorResponse("INVALID_RECRUITMENT"))
         }
       },
       { output -> ResponseEntity.ok(CreateRecruitmentResponse(output.id)) },
@@ -114,6 +123,7 @@ data class CreateRecruitCommandRequest(
   val deadline: Instant,
   val requiredGenerations: Set<RequiredGenerationType>,
   val requiredGenders: Set<RequiredGenderType>,
+  @JsonDeserialize(using = RecruitedInstrumentsDeserializer::class)
   val recruitedInstruments: Map<InstrumentType, Short>,
   val memo: String,
 ) {
@@ -151,6 +161,36 @@ data class CreateRecruitCommandRequest(
     MALE_ONLY,
     FEMALE_ONLY,
     OTHER,
+  }
+}
+
+/**
+ * 画面は楽器ごとに整数の人数を 1 つ送る。Jackson の既定は小数を切り捨て、文字列を数として読み、
+ * 重複した楽器を後の値で上書きするので、それらを断る
+ */
+class RecruitedInstrumentsDeserializer :
+  ValueDeserializer<Map<CreateRecruitCommandRequest.InstrumentType, Short>>() {
+  override fun deserialize(
+    p: JsonParser,
+    ctxt: DeserializationContext,
+  ): Map<CreateRecruitCommandRequest.InstrumentType, Short> {
+    if (!p.isExpectedStartObjectToken) {
+      return ctxt.reportInputMismatch(this, "recruitedInstruments must be an object")
+    }
+    val counts = mutableMapOf<CreateRecruitCommandRequest.InstrumentType, Short>()
+    while (p.nextToken() == JsonToken.PROPERTY_NAME) {
+      val name = p.currentName()
+      val instrument =
+        CreateRecruitCommandRequest.InstrumentType.entries.find { it.name == name }
+          ?: return ctxt.reportInputMismatch(this, "unknown instrument: %s", name)
+      if (p.nextToken() != JsonToken.VALUE_NUMBER_INT) {
+        return ctxt.reportInputMismatch(this, "count of %s must be an integer", name)
+      }
+      if (counts.put(instrument, p.shortValue) != null) {
+        return ctxt.reportInputMismatch(this, "duplicate instrument: %s", name)
+      }
+    }
+    return counts
   }
 }
 

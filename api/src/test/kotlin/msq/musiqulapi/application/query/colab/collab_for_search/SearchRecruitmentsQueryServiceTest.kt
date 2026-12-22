@@ -108,7 +108,11 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   @Test
   fun 締め切りが過ぎた募集と締め切った募集は出ない() {
     val open = recruit()
-    recruit(deadline = Instant.now().minus(1, ChronoUnit.DAYS))
+    val passed = recruit()
+    dsl.execute(
+      "update musiqul_query.recruitment set deadline = now() - interval '1 day' where recruitment_id = ?",
+      passed,
+    )
     val closed = recruit()
     projector.on(
       RecruitmentClosedEvent(DomainEventId(UUID.randomUUID()), RecruitmentId.from(closed)),
