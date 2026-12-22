@@ -48,7 +48,7 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
         .where(openNow())
         .and(keyword(input.keyword))
         .and(overlaps(T.GENRES, input.genres.map { it.name }))
-        .and(hasAnyKey(T.RECRUITED_INSTRUMENTS, input.instruments.map { it.name }))
+        .and(hasOpenPart(input.instruments.map { it.name }))
         .and(unspecifiedOrOverlaps(T.REQUIRED_GENERATIONS, input.generations.map { it.name }))
         .and(unspecifiedOrOverlaps(T.REQUIRED_GENDERS, input.genders.map { it.name }))
         .and(
@@ -148,14 +148,29 @@ class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmen
       ).or(overlaps(field, values))
     }
 
-  // JDBC では ? がパラメータの記号になるので、jsonb の ?| 演算子は ??| と書く
-  private fun hasAnyKey(field: Field<*>, keys: List<String>): Condition = if (keys.isEmpty()) {
-    noCondition()
-  } else {
-    condition(
-      "{0} ??| {1}",
-      field,
-      `val`(keys.toTypedArray()),
+  private fun hasOpenPart(instruments: List<String>): Condition {
+    if (instruments.isEmpty()) return noCondition()
+    val part =
+      DSL
+        .table(
+          "jsonb_each_text({0})",
+          T.RECRUITED_INSTRUMENTS,
+        ).`as`("part", "instrument", "capacity")
+    val instrument = DSL.field(name("part", "instrument"), SQLDataType.CLOB)
+    val capacity = DSL.field(name("part", "capacity"), SQLDataType.CLOB)
+    val approved =
+      DSL
+        .selectCount()
+        .from(ApplicationForListTable.TABLE)
+        .where(ApplicationForListTable.RECRUITMENT_ID.eq(T.QUALIFIED_RECRUITMENT_ID))
+        .and(ApplicationForListTable.INSTRUMENT.eq(instrument))
+        .and(ApplicationForListTable.STATUS.eq(ApplicationStatus.APPROVED.name))
+    return DSL.exists(
+      DSL
+        .selectOne()
+        .from(part)
+        .where(instrument.`in`(instruments))
+        .and(capacity.cast(SQLDataType.INTEGER).gt(approved)),
     )
   }
 
