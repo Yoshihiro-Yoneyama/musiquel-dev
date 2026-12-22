@@ -26,10 +26,14 @@ import org.jooq.impl.DSL.row
 import org.jooq.impl.DSL.`val`
 import org.jooq.impl.SQLDataType
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Isolation
+import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
 import msq.musiqulapi.infrastructure.query.collab_for_search.RecruitmentForSearchTable as T
 
+// 絞り込み（パートの空き）とカードの参加人数を別の SQL で数えるので、同じ時点のデータを読む
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 @Repository
 class SearchRecruitmentsQueryServiceImpl(val dsl: DSLContext) : SearchRecruitmentsQueryService {
   override fun findOpenNow(id: UUID, viewer: UUID): RecruitmentSummary? = dsl

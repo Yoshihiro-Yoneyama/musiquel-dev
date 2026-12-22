@@ -34,7 +34,7 @@ vars == <<recs, now, phase, filtered, cursor, seen, initialOpen, disturbed, fill
 (* space：検索した楽器のどれかが、承認済みの数（application_for_list の APPROVED）が
    定員より少ないパートとして残っているか。ページの取得と同じ SQL の中で数える。
    検索した楽器を募集していない募集は、絞り込んだ読み込みでは存在しない募集と同じに見えるので
-   モデルに入れず、追加したときは space = TRUE にする。 *)
+   モデルに入れず、Init と Insert では space = TRUE にする。 *)
 VisibleWith(f, id) ==
     /\ recs[id].exists /\ recs[id].status = "OPEN" /\ recs[id].deadline > now
     /\ f => recs[id].space
@@ -103,8 +103,8 @@ Insert(id, d) ==
     /\ recs' = [recs EXCEPT ![id] = [exists |-> TRUE, status |-> "OPEN", deadline |-> d, space |-> TRUE]]
     /\ UNCHANGED <<now, phase, filtered, cursor, seen, initialOpen, disturbed, filledDuring, finalOpen>>
 
-(* 承認ですべてのパートが埋まったとき（approve の recruitment.close）。同じトランザクションで
-   検索した楽器のパートも埋まるが、締め切った募集はどちらの読み込みでも見えないので space は変えない。 *)
+(* 承認ですべてのパートが埋まったとき（approve の recruitment.close）。このとき
+   検索した楽器のパートも埋まっているが、締め切った募集はどちらの読み込みでも見えないので space は変えない。 *)
 Close(id) ==
     /\ recs[id].exists /\ recs[id].status = "OPEN"
     /\ recs' = [recs EXCEPT ![id].status = "CLOSE"]
@@ -120,9 +120,9 @@ Edit(id, d) ==
 
 (* 承認で、検索した楽器のうち空きのある最後のパートが埋まり、募集は締め切られないとき。
    ApplicationForListProjector が同じトランザクションで APPROVED を書く。
-   絞り込んだ読み込みの間だけ起こす。読む前に埋まった募集は、検索した楽器を募集していない
+   読み込みの間に限るのは、読む前に埋まった募集は、検索した楽器を募集していない
    募集と同じく存在しない募集と見分けがつかず、絞り込まない読み込みと読み終わったあとでは
-   space を誰も読まないので、状態を増やすだけになる。 *)
+   space を誰も読まず、ほかで起こしても状態が増えるだけだから。 *)
 FillPart(id) ==
     /\ phase = "reading" /\ filtered
     /\ recs[id].exists /\ recs[id].status = "OPEN" /\ recs[id].space

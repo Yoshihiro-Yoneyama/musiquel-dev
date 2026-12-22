@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GET /api/recruitments の keyset ページングを TLC で検証する。
-# 5 つの設定を順に実行し、それぞれが期待どおり（通る、または特定の不変条件が破れる）かを確かめる。
+# 設定を順に実行し、それぞれが期待どおり（通る、または特定の不変条件が破れる）かを確かめる。
 set -euo pipefail
 
 cd "$(dirname "$0")"
