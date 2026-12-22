@@ -3,6 +3,7 @@
 package msq.musiqulapi.application.query.colab.collab_for_search
 
 import msq.musiqulapi.DatabaseTest
+import msq.musiqulapi.application.command.collab.application.ApplicationCommandService
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.GenerationType
 import msq.musiqulapi.application.command.collab.recruit.RecruitCommandInput.InstrumentType
@@ -35,6 +36,8 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
 
   @Autowired lateinit var projector: CollabForSearchProjector
 
+  @Autowired lateinit var applicationCommandService: ApplicationCommandService
+
   @Autowired lateinit var registerProfileService: RegisterProfileService
 
   @Autowired lateinit var dsl: DSLContext
@@ -44,13 +47,20 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   private val owner: UUID by lazy {
     val id = UUID.randomUUID()
     dsl.execute("insert into musiqul_command.player (player_id) values (?)", id)
-    saveOwnerProfile(id, "募集者")
+    saveProfile(id, "募集者")
     id
   }
 
-  private fun saveOwnerProfile(owner: UUID, name: String) = registerProfileService.save(
+  private fun saveProfile(owner: UUID, name: String) = registerProfileService.save(
     RegisterProfileInput(owner, name, 1995, true, listOf(Instrument.GUITAR), ""),
   )
+
+  private fun apply(recruitment: UUID, instrument: Instrument): UUID {
+    val applicant = UUID.randomUUID()
+    dsl.execute("insert into musiqul_command.player (player_id) values (?)", applicant)
+    saveProfile(applicant, "応募者")
+    return applicationCommandService.apply(recruitment, applicant, instrument).getOrNull()!!
+  }
 
   private fun recruit(
     name: String = "募集",
@@ -154,6 +164,31 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
   }
 
   @Test
+  fun 楽器で絞り込むとその楽器のパートに空きのある募集だけが出る() {
+    val drumFilled =
+      recruit(instruments = mapOf(InstrumentType.DRUM to 1, InstrumentType.GUITAR to 1))
+    applicationCommandService.approve(apply(drumFilled, Instrument.DRUM), owner)
+    val drumPending = recruit(instruments = mapOf(InstrumentType.DRUM to 1))
+    apply(drumPending, Instrument.DRUM)
+    val drumHalf = recruit(instruments = mapOf(InstrumentType.DRUM to 2))
+    applicationCommandService.approve(apply(drumHalf, Instrument.DRUM), owner)
+
+    assertEquals(
+      setOf(drumPending, drumHalf),
+      ids(SearchRecruitmentsInput(instruments = setOf(Instrument.DRUM))),
+    )
+    assertEquals(
+      setOf(drumFilled),
+      ids(SearchRecruitmentsInput(instruments = setOf(Instrument.GUITAR))),
+    )
+    assertEquals(
+      setOf(drumFilled, drumPending, drumHalf),
+      ids(SearchRecruitmentsInput(instruments = setOf(Instrument.DRUM, Instrument.GUITAR))),
+    )
+    assertEquals(setOf(drumFilled, drumPending, drumHalf), ids())
+  }
+
+  @Test
   fun 年齢と性別は指定していない募集も出る() {
     val twenties =
       recruit(
@@ -207,7 +242,7 @@ class SearchRecruitmentsQueryServiceTest : DatabaseTest() {
     fun ownerName() = search().items.single { it.id == id }.ownerName
 
     assertEquals("募集者", ownerName())
-    saveOwnerProfile(owner, "よしひろ")
+    saveProfile(owner, "よしひろ")
     assertEquals("よしひろ", ownerName())
   }
 }
