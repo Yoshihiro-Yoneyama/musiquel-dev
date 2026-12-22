@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { vars } from "../theme";
-import { focusBorder, focusText, surface } from "../text-input/TextInput.css";
+import { focusBorder, focusText, surfaceHover } from "../text-input/TextInput.css";
 
 // 値は Figma の Selector / Dark / Large / Single（375:3311）と Selector / Light / Small（402:3025）に合わせる
 const chevronSize = "24px";
@@ -22,7 +22,7 @@ export const select = style({
 export const placeholderTranslucent = style({
   selectors: {
     "&:has(option:checked[value='']):not(:disabled)": {
-      backgroundColor: `color-mix(in srgb, ${surface} 70%, transparent)`,
+      backgroundColor: surfaceHover,
     },
   },
 });

@@ -24,7 +24,7 @@ export const statusCell = styleVariants({
 });
 
 export const link = style({
-  fontSize: "10px",
+  fontSize: vars.font.size10,
   color: vars.color.text,
   textDecoration: "none",
   selectors: { "&:hover": { textDecoration: "underline" } },

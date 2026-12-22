@@ -22,7 +22,7 @@ export const column = style({
 export const logo = style({
   margin: 0,
   fontFamily: vars.font.familyDisplay,
-  fontSize: "32px",
+  fontSize: vars.font.size32,
   lineHeight: 1.5,
   letterSpacing: vars.font.letterSpacing,
   color: vars.color.textStrong,

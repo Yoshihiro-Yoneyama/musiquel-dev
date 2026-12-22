@@ -6,11 +6,17 @@ import { vars } from "../theme";
 export const root = style({ position: "relative", width: "100%" });
 
 const surface = createVar();
+const surfaceHover = createVar();
+const surfaceDisabled = createVar();
 
 export const popupAnchor = style({ position: "relative" });
 
 export const control = style({
-  vars: { [surface]: vars.color.surface },
+  vars: {
+    [surface]: vars.color.surface,
+    [surfaceHover]: vars.color.surfaceHover,
+    [surfaceDisabled]: vars.color.surfaceDisabled,
+  },
   display: "flex",
   alignItems: "center",
   gap: vars.space["2"],
@@ -19,23 +25,27 @@ export const control = style({
   border: "1px solid transparent",
   borderRadius: vars.radius.medium,
   // Figma の Default と Active
-  backgroundColor: `color-mix(in srgb, ${surface} 70%, transparent)`,
+  backgroundColor: surfaceHover,
   cursor: "pointer",
   selectors: {
     "&[data-has-value='true']": { backgroundColor: surface },
     "&:focus-within": {
       borderColor: vars.color.textStrong,
-      backgroundColor: `color-mix(in srgb, ${surface} 70%, transparent)`,
+      backgroundColor: surfaceHover,
     },
     "&[data-disabled='true']": {
-      backgroundColor: `color-mix(in srgb, ${surface} 40%, transparent)`,
+      backgroundColor: surfaceDisabled,
       cursor: "not-allowed",
     },
   },
 });
 
 export const light = style({
-  vars: { [surface]: vars.color.surfaceRaised },
+  vars: {
+    [surface]: vars.color.surfaceRaised,
+    [surfaceHover]: vars.color.surfaceRaisedHover,
+    [surfaceDisabled]: vars.color.surfaceRaisedDisabled,
+  },
   selectors: { "&:not(:focus-within, [data-disabled='true'])": { backgroundColor: surface } },
 });
 
@@ -87,7 +97,7 @@ export const popup = style({
   padding: vars.space["5"],
   borderRadius: vars.radius.large,
   backgroundColor: vars.color.surface,
-  boxShadow: "0 4px 2px rgba(0, 0, 0, 0.25)",
+  boxShadow: vars.shadow.raised,
 });
 
 export const listbox = style({
@@ -112,7 +122,7 @@ export const option = style({
   cursor: "pointer",
   selectors: {
     "&:hover, &[data-active='true']": {
-      backgroundColor: `color-mix(in srgb, ${vars.color.surfaceRaised} 70%, transparent)`,
+      backgroundColor: vars.color.surfaceRaisedHover,
     },
     "&[aria-selected='true']": { backgroundColor: vars.color.surfaceRaised, fontWeight: vars.font.weightBold },
   },

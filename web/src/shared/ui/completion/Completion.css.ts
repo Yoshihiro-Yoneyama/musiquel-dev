@@ -6,6 +6,6 @@ export const root = style({ display: "flex", flexDirection: "column", alignItems
 
 export const message = style({ display: "flex", flexDirection: "column", alignItems: "center", gap: vars.space["6"] });
 
-export const title = style({ margin: 0, fontSize: "18px", fontWeight: vars.font.weightBold, lineHeight: "24px" });
+export const title = style({ margin: 0, fontSize: vars.font.size18, fontWeight: vars.font.weightBold, lineHeight: "24px" });
 
 export const description = style({ margin: `${vars.space["4"]} 0 0`, fontSize: vars.font.size16, lineHeight: "24px", whiteSpace: "pre-line" });

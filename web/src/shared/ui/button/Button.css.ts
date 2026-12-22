@@ -33,7 +33,7 @@ export const button = recipe({
         background: `${vars.gradient.brand} border-box`,
         selectors: {
           "&:active:not(:disabled, [aria-disabled='true'])": {
-            boxShadow: "inset 0 4px 4px rgba(0, 0, 0, 0.25)",
+            boxShadow: vars.shadow.pressed,
             color: `color-mix(in srgb, ${vars.color.textStrong} 80%, transparent)`,
           },
         },
@@ -42,7 +42,7 @@ export const button = recipe({
       secondary: {
         background: `linear-gradient(${vars.color.surface}, ${vars.color.surface}) padding-box, ${vars.gradient.brand} border-box`,
         selectors: {
-          "&:active:not(:disabled, [aria-disabled='true'])": { boxShadow: `inset 0 4px 4px ${vars.color.overlay}` },
+          "&:active:not(:disabled, [aria-disabled='true'])": { boxShadow: vars.shadow.pressedStrong },
         },
       },
     },

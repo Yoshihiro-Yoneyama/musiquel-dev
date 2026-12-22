@@ -10,7 +10,7 @@ const dialogBase = style({
   border: "none",
   borderRadius: vars.radius.large,
   backgroundColor: vars.color.surface,
-  boxShadow: "0 4px 2px rgba(0, 0, 0, 0.25)",
+  boxShadow: vars.shadow.raised,
   color: vars.color.text,
   selectors: {
     "&::backdrop": { backgroundColor: vars.color.overlay },

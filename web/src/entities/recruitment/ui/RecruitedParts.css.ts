@@ -8,7 +8,7 @@ export const list = style({
   margin: 0,
   padding: 0,
   listStyle: "none",
-  fontSize: "10px",
+  fontSize: vars.font.size10,
   lineHeight: "15px",
   color: vars.color.text,
 });

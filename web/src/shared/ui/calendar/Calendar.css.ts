@@ -65,7 +65,7 @@ export const day = style({
   selectors: {
     "&[data-outside='true'], &:disabled": { color: vars.color.normal },
     "&:disabled": { cursor: "not-allowed" },
-    "&:hover:not(:disabled)": { backgroundColor: `color-mix(in srgb, ${vars.color.surfaceRaised} 70%, transparent)` },
+    "&:hover:not(:disabled)": { backgroundColor: vars.color.surfaceRaisedHover },
     "&[aria-current='date']": { fontWeight: vars.font.weightBold },
     "&[data-selected='true']": { fontWeight: vars.font.weightBold },
     "&[data-selected='true']::before": {

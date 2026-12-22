@@ -95,9 +95,11 @@ flowchart TB
 
 ## デザインシステム
 
-デザインの正は Figma の [musiqle (Copy)](https://www.figma.com/design/1D2ksd1G00NIPOGtnOfdIv/musiqle--Copy-) です。Figma の中で値が食い違うときは、部品に描かれたデザインを正とします。
+デザインの正はこのリポジトリのコード（`src/shared/ui` のトークンとコンポーネント）で、Storybook で確認します。Figma の [musiqle (Copy)](https://www.figma.com/design/1D2ksd1G00NIPOGtnOfdIv/musiqle--Copy-) は移行元の参照用です。コードと Figma の値が食い違うときは、コードに合わせます。
 
-Figma のページは次の 4 つです。新しい画面の下書きは「これから作る画面」に置き、実装したら「実装済みの画面」の、その URL のセクションに移します。
+トークン（色・影・文字サイズなど）とコンポーネントを変えるときは、Figma ではなくコードを直します。
+
+Figma のページは次の 4 つです。
 
 | ページ | 中身 |
 |---|---|
@@ -120,7 +122,7 @@ Storybook の `title` は、ファイルを置いたレイヤー名で始めま�
 
 アイコンは `<Icon name="search" />` のように使います。アイコンを足すときは、Figma の Icons セクションのアイコンを SVG で書き出して `<名前>.svg` としてフォルダに置き、`npm run icons -- import <フォルダ>` を実行します。背景を取り除いた SVG が `src/shared/ui/icon/svg/` に入り、`<Icon>` が使う一覧（`icons.generated.ts`）が作り直されます。
 
-大きさの名前は省略せず、`small`・`medium`・`large` のように単語で書きます（`<Button size="small">`、`vars.radius.medium`）。文字の大きさは Figma の文字スタイルと同じく px の数字で書きます（`vars.font.size14`）。
+大きさの名前は省略せず、`small`・`medium`・`large` のように単語で書きます（`<Button size="small">`、`vars.radius.medium`）。文字の大きさは px の数字で書きます（`vars.font.size14`）。
 
 コンポーネントの名前には、Figma の名前ではなく一般的な UI 部品の名前を使います。
 

@@ -4,7 +4,7 @@ import { createGlobalTheme } from "@vanilla-extract/css";
  * デザイントークン。色・余白・文字サイズなどは、各コンポーネントで値を直接書かずに vars を参照する。
  */
 export const vars = createGlobalTheme(":root", {
-  // 配色は Figma の変数（Color ページ）に合わせる。名前の後のコメントは Figma の変数名
+  // 配色は Figma の変数（Color ページ）から取り込んだ。名前の後のコメントは、取り込み元の Figma の変数名
   color: {
     /** Black/Default */
     background: "#171717",
@@ -12,6 +12,14 @@ export const vars = createGlobalTheme(":root", {
     surface: "#1F1F1F",
     /** Light/Default */
     surfaceRaised: "#2D2D2D",
+    /** Dark/Hover（Dark/Default の 70%） */
+    surfaceHover: "rgba(31, 31, 31, 0.7)",
+    /** Dark/Disabled（Dark/Default の 40%） */
+    surfaceDisabled: "rgba(31, 31, 31, 0.4)",
+    /** Light/Hover（Light/Default の 70%） */
+    surfaceRaisedHover: "rgba(45, 45, 45, 0.7)",
+    /** Light/Disabled（Light/Default の 40%） */
+    surfaceRaisedDisabled: "rgba(45, 45, 45, 0.4)",
     /** Dark/Default */
     field: "#1F1F1F",
     /** White/Default（白1） */
@@ -75,11 +83,17 @@ export const vars = createGlobalTheme(":root", {
     familyDisplay: 'var(--font-dot-gothic-16), var(--font-noto-sans-jp), sans-serif',
     /** Figma の Body/En。Tahoma は Web フォントにないので、端末にあるものを使う */
     familyNumeric: 'Tahoma, Verdana, var(--font-noto-sans-jp), sans-serif',
+    size10: "0.625rem",
     size12: "0.75rem",
     size14: "0.875rem",
     size16: "1rem",
+    size18: "1.125rem",
     size20: "1.25rem",
     size24: "1.5rem",
+    /** 画面の見出し（PageTitle） */
+    size26: "1.625rem",
+    /** ログインとプロフィール登録のロゴ */
+    size32: "2rem",
     weightRegular: "400",
     weightBold: "700",
     /** Figma の文字スタイルで全サイズ共通 */
@@ -88,7 +102,15 @@ export const vars = createGlobalTheme(":root", {
   },
   shadow: {
     card: "0 12px 32px rgba(0, 0, 0, 0.4)",
-    /** Figma の drop-shadow（Black/01） */
-    drop: "0 4px 2px #0D0D0D",
+    /** ボタン（Black/01） */
+    drop: "0 4px 4px #0D0D0D",
+    /** ポップアップ、ダイアログ、複数行の入力欄、タグ。見出しの文字の影にも使う */
+    raised: "0 4px 4px rgba(0, 0, 0, 0.25)",
+    /** サイドメニュー */
+    panel: "0 4px 4px rgba(18, 18, 18, 0.43)",
+    /** 押している間のボタン */
+    pressed: "inset 0 4px 4px rgba(0, 0, 0, 0.25)",
+    /** 押している間の、枠線だけのボタン */
+    pressedStrong: "inset 0 4px 4px rgba(18, 18, 18, 0.5)",
   },
 });

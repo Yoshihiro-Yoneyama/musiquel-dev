@@ -15,7 +15,7 @@ export const root = style({
   padding: "36px 40px 40px",
   borderRadius: "20px",
   backgroundColor: vars.color.surface,
-  boxShadow: "0 4px 2px rgba(18, 18, 18, 0.43)",
+  boxShadow: vars.shadow.panel,
   "@media": {
     [mobile]: { position: "static", width: "100%" },
   },
