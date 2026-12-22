@@ -64,7 +64,7 @@ test("プロフィールがないとメンバーを募集する画面は登録�
 
   await submitRegistration(page);
   await expect(page).toHaveURL(/\/collab\/recruitment$/);
-  await expect(page).toHaveTitle("メンバーを募集する | musiqul");
+  await expect(page).toHaveTitle("メンバーを募集する | Musiquel");
 });
 
 test("プロフィールがないまま募集を作ろうとすると api が断って登録へ案内し、登録すると入力した内容のまま作れる", async ({ page }) => {

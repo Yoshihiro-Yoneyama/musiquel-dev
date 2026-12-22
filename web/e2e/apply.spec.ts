@@ -16,7 +16,7 @@ test("ほかの利用者の募集に応募し、一覧で見て取り消せる�
   await page.goto(`/?keyword=${id}`);
   const card = page.getByRole("region", { name: "募集の一覧" }).getByRole("article", { name: `応募の曲 ${id}` });
   await card.getByRole("link", { name: "応募する" }).click();
-  await expect(page).toHaveTitle("コラボに応募する | musiqul");
+  await expect(page).toHaveTitle("コラボに応募する | Musiquel");
   await expect(page.getByRole("article", { name: `応募の曲 ${id}` })).toBeVisible();
 
   await page.getByRole("button", { name: "応募する" }).click();
@@ -29,7 +29,7 @@ test("ほかの利用者の募集に応募し、一覧で見て取り消せる�
   await expect(card.getByRole("button", { name: "応募済み" })).toBeDisabled();
 
   await page.getByRole("link", { name: "参加バンド一覧" }).click();
-  await expect(page).toHaveTitle("応募中/参加バンド一覧 | musiqul");
+  await expect(page).toHaveTitle("応募中/参加バンド一覧 | Musiquel");
   const table = page.getByRole("table", { name: "応募の一覧" });
   const row = table.getByRole("row").filter({ hasText: `E2E 応募の募集 ${id}` });
   await expect(row.getByRole("cell", { name: "承認待" })).toBeVisible();

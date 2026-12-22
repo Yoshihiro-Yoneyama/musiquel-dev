@@ -5,7 +5,7 @@ import type { NewRecruitment } from "@/entities/recruitment";
  * 入力画面と確認画面の間で受け渡す下書き。
  * 確認画面で再読み込みしても消えないように sessionStorage に保存する（タブを閉じると消える）。
  */
-const STORAGE_KEY = "musiqul:create-recruitment:draft";
+const STORAGE_KEY = "musiquel:create-recruitment:draft";
 
 type StoredDraft = Omit<NewRecruitment, "deadline"> & { deadline: string };
 

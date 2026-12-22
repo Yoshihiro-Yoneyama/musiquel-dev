@@ -10,7 +10,7 @@ export function RegisterProfilePage({ next }: { next: string | null }) {
   return (
     <main className={styles.root}>
       <div className={styles.column}>
-        <p className={styles.logo}>Musiqle</p>
+        <p className={styles.logo}>Musiquel</p>
         <PageTitle>プロフィールの登録</PageTitle>
         <p className={styles.lead}>はじめに、ほかの利用者に見せるプロフィールを登録してください。</p>
         <RegisterProfile next={next} />

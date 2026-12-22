@@ -3,7 +3,7 @@ import { loginAsNewPlayer, loginWithGoogle, registerProfile, uniqueEmail } from 
 import { createDrumRecruitment } from "./support/recruitment";
 
 async function expectProfile(page: Page, name: string, tags: string[], introduction: string, collabCount: number) {
-  await expect(page).toHaveTitle("プロフィール | musiqul");
+  await expect(page).toHaveTitle("プロフィール | Musiquel");
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText(/^コラボ参加数/)).toHaveText(`コラボ参加数 ${collabCount} コラボ`);
   for (const tag of tags) await expect(page.getByText(tag, { exact: true })).toBeVisible();

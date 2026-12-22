@@ -26,14 +26,14 @@ test("募集した人が自分の募集から応募者を承認・お断りで�
 
   await loginWithGoogle(page, ownerEmail);
   await page.getByRole("link", { name: "自分の募集" }).click();
-  await expect(page).toHaveTitle("自分の募集 | musiqul");
+  await expect(page).toHaveTitle("自分の募集 | Musiquel");
   const recruitmentRow = page.getByRole("table", { name: "自分の募集の一覧" }).getByRole("row").filter({ hasText: name });
   await expect(recruitmentRow.getByRole("cell", { name: "募集中" })).toBeVisible();
   await expect(recruitmentRow.getByRole("cell", { name: "3 件" })).toBeVisible();
   await expect(recruitmentRow.getByText("ドラム 0/2")).toBeVisible();
   await recruitmentRow.getByRole("link", { name: `${name} の応募者を見る` }).click();
 
-  await expect(page).toHaveTitle("応募者一覧 | musiqul");
+  await expect(page).toHaveTitle("応募者一覧 | Musiquel");
   const rows = page.getByRole("table", { name: "応募者の一覧" }).getByRole("row");
   await expect(rows).toHaveCount(4);
   const [first, second, third] = [rows.nth(1), rows.nth(2), rows.nth(3)];
