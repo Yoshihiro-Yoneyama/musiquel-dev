@@ -17,6 +17,8 @@
 - プレビューのカードは `body` を白にするので、`base.css` の `html body` でアプリの背景にしている。
 - `next/image` は default import の形が合わず Completion が描画できなかった。`lib-build/next-image.ts` で中の部品を取り出す。
 - `@/entities/recruitment` の index は API クライアントと Firebase を読み込む。本体のビルドでは `moduleSideEffects` で捨て、プレビューでは `storyImports.shim` で本体の定数を使う（`entry.ts` が選択肢の定数を export しているのはこのため）。
+- `next/navigation` の `useRouter` は Next.js の外で例外を投げるので、`lib-build/next-navigation.ts` で何もしないものに替えている（`AppSidebar`・`RecruitmentForm`）。
+- `@/shared/api` は `lib-build/api.ts` に替え、デザインの中から API と Firebase を呼ばないようにしている。部品が新しい関数を使い始めたら、ここにも足す。
 - `Color` のストーリーは部品ではないので `titleMap` で外した。色は `tokens.json` に入る。
 - 型の自動抽出は `IconName` を `unknown` にし、`placeholder`・`onChange` などの HTML の属性を落とすので、`dtsPropsFor` に手で書いた。使い方の文書は `docs/<Name>.md`。
 
@@ -32,6 +34,7 @@
 
 ## Re-sync risks
 
+- 一覧の画面（応募中/参加バンド一覧、自分の募集、応募者一覧）と募集内容の確認の画面は、1 つの画面でしか使わないので同期していない。`listTable` と、ほかの部品を組み合わせて描く。
 - 手で写しているので、元を変えたら直す：`dtsPropsFor`（props、アイコン名、楽器などの選択肢）、`docs/`、`conventions.md`（トークンの値、アイコンの数）、`base.css`（`web/src/app/styles/fonts.ts` の書体と太さ）。
 - 書体は撮影のときも Google Fonts から取る。ネットワークがないと、両側とも代わりの字体になり、違いに気付けない。
 - 開いた状態の MultiSelect と DateField のポップアップはストーリーがなく、見比べていない。
