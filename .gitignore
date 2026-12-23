@@ -6,3 +6,11 @@
 CLAUDE.md
 /.claude/
 /.mcp.json
+
+# design-sync（/design-sync の作業ファイル。設定・メモ・プレビューはコミットする）
+/.ds-sync/
+/ds-bundle/
+/.design-sync/sb-reference/
+/.design-sync/learnings/
+/.design-sync/.cache/
+/.design-sync/node_modules

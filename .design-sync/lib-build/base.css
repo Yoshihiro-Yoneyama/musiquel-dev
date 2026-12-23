@@ -1,0 +1,10 @@
+/* アプリでは next/font（web/src/app/styles/fonts.ts）が読み込むフォント。書体と太さはそのファイルに合わせる */
+@import url("https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700&display=swap");
+:root {
+  --font-noto-sans-jp: "Noto Sans JP";
+  --font-dot-gothic-16: "DotGothic16";
+}
+/* プレビューのカードは body を白にする（body だけのセレクターで指定している）ので、それより強いセレクターでアプリと同じ背景にする */
+html body {
+  background: var(--color-background);
+}
