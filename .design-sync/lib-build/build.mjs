@@ -32,7 +32,14 @@ await build({
   configFile: false,
   logLevel: "warn",
   define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
-  resolve: { alias: [{ find: /^@\//, replacement: `${src}/` }, { find: /^next\/image$/, replacement: join(here, "next-image.ts") }] },
+  resolve: {
+    alias: [
+      { find: /^@\/shared\/api$/, replacement: join(here, "api.ts") },
+      { find: /^@\//, replacement: `${src}/` },
+      { find: /^next\/image$/, replacement: join(here, "next-image.ts") },
+      { find: /^next\/navigation$/, replacement: join(here, "next-navigation.ts") },
+    ],
+  },
   plugins: [
     vanillaExtractPlugin({ identifiers }),
     // next の CommonJS にある require("react") も外部の import にする

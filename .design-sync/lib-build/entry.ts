@@ -25,6 +25,10 @@ export { TextInput } from "../../web/src/shared/ui/text-input/TextInput";
 export { RecruitedParts } from "../../web/src/entities/recruitment/ui/RecruitedParts";
 export { RecruitmentCard } from "../../web/src/entities/recruitment/ui/RecruitmentCard";
 export { RecruitmentSummary } from "../../web/src/entities/recruitment/ui/RecruitmentSummary";
+export { RecruitmentForm } from "../../web/src/features/create-recruitment/ui/RecruitmentForm";
+export { ProfileForm } from "../../web/src/features/save-profile/ui/ProfileForm";
+export { AppSidebar } from "../../web/src/widgets/app-sidebar/ui/AppSidebar";
+export { PathnameContext } from "./next-navigation";
 export { RecruitmentSearchPanel } from "../../web/src/pages/home/ui/RecruitmentSearchPanel";
 export { PlayerProfileView } from "../../web/src/pages/player-profile/ui/PlayerProfileView";
 export {

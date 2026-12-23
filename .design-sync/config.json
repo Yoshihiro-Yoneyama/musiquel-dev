@@ -50,6 +50,21 @@
     "Dialog": {
       "cardMode": "single",
       "primaryStory": "Default"
+    },
+    "AppSidebar": {
+      "cardMode": "column"
+    },
+    "ProfileForm": {
+      "cardMode": "column"
+    },
+    "RecruitmentForm": {
+      "cardMode": "column"
+    },
+    "RecruitmentSummary": {
+      "cardMode": "column"
+    },
+    "Fieldset": {
+      "cardMode": "column"
     }
   },
   "dtsPropsFor": {
@@ -67,7 +82,10 @@
     "Field": "  label: string;\n  /** ラベルを画面に出さず、読み上げだけに使う（見出しがラベルを兼ねるときなど） */\n  labelHidden?: boolean;\n  required?: boolean;\n  hint?: string;\n  error?: string;\n  /** 受け取った属性を入力欄にそのまま展開する */\n  children: (control: { id: string; \"aria-describedby\"?: string; \"aria-invalid\"?: true; required?: boolean }) => React.ReactNode;",
     "Calendar": "  /** YYYY-MM-DD */\n  value?: string;\n  onSelect: (date: string) => void;\n  /** YYYY-MM-DD */\n  min?: string;\n  /** Esc を押したとき */\n  onCancel?: () => void;\n  autoFocus?: boolean;\n  \"aria-label\"?: string;",
     "CheckboxGroup": "  /** フォーム送信時の name。選択した値は FormData.getAll(name) で取り出す */\n  name: string;\n  legend: string;\n  options: readonly { value: string; label: string }[];\n  defaultValues?: readonly string[];\n  required?: boolean;\n  hint?: string;\n  error?: string;\n  layout?: \"stacked\" | \"inline\";\n  columns?: 2 | 3;",
-    "MultiSelect": "  /** フォーム送信時の name。選んだ値は FormData.getAll(name) で取り出す */\n  name: string;\n  options: readonly { value: string; label: string }[];\n  defaultValues?: readonly string[];\n  placeholder?: string;\n  disabled?: boolean;\n  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  /** 既定は large */\n  size?: \"small\" | \"large\";\n  /** 選んだタグを置く場所。既定は inside */\n  tagPlacement?: \"inside\" | \"below\";\n  id?: string;\n  required?: boolean;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;"
+    "MultiSelect": "  /** フォーム送信時の name。選んだ値は FormData.getAll(name) で取り出す */\n  name: string;\n  options: readonly { value: string; label: string }[];\n  defaultValues?: readonly string[];\n  placeholder?: string;\n  disabled?: boolean;\n  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  /** 既定は large */\n  size?: \"small\" | \"large\";\n  /** 選んだタグを置く場所。既定は inside */\n  tagPlacement?: \"inside\" | \"below\";\n  id?: string;\n  required?: boolean;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;",
+    "Fieldset": "  legend: string;\n  required?: boolean;\n  hint?: string;\n  error?: string;\n  /** inline にすると、見出しを左に置いて中身を横に並べる。既定は stacked */\n  layout?: \"stacked\" | \"inline\";\n  children: React.ReactNode;",
+    "ProfileForm": "  /** page は「登録する」、dialog は「キャンセル」と「保存する」を下に出す */\n  variant: \"page\" | \"dialog\";\n  initialProfile?: {\n    name: string;\n    birthYear: number;\n    /** 公開すると、ほかの利用者には年代だけを見せる */\n    birthYearPublic: boolean;\n    instruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[];\n    introduction: string;\n  };\n  onSaved: () => void;\n  /** dialog のときは必須 */\n  onCancel?: () => void;",
+    "RecruitmentSummary": "  recruitment: {\n    name: string;\n    songTitle: string;\n    artist: string;\n    genres: (\"ROCK\" | \"J_POP\" | \"ANIME\" | \"JAZZ\" | \"CLASSIC\" | \"METAL\" | \"OTHER\")[];\n    ownerInstruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[];\n    /** 楽器ごとの募集人数。1 つ以上 */\n    recruitedInstruments: Partial<Record<\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\", number>>;\n    requiredGenerations: (\"TEEN\" | \"TWENTIES\" | \"THIRTIES\" | \"FORTIES\" | \"FIFTIES\" | \"MORE_THAN_SIXTIES\")[];\n    requiredGenders: (\"MALE_ONLY\" | \"FEMALE_ONLY\" | \"OTHER\")[];\n    deadline: Date;\n    memo: string;\n  };"
   },
   "docsDir": "../../../.design-sync/docs",
   "readmeHeader": ".design-sync/conventions.md"

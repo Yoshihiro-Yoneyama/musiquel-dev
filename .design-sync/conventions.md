@@ -24,14 +24,17 @@
 
 変数の名前は大文字と小文字を区別します（`--color-surfaceRaised`）。
 
+`tokens.css` にある `.type-font-size16` のようなクラスと `--text-type-…` の変数は、行間と文字間隔がアプリと違うので使いません。文字の大きさは `--font-size…` で指定し、行間（1.5）と文字間隔（0.08em）は `body` から引き継ぎます。
+
 ## 組み立て方
 
+- ログイン後の画面は、左に `AppSidebar`、右に本文を置きます。
 - 画面の見出しは `PageTitle`（1 画面に 1 つ）、その下の区切りは `SectionHeading`。
 - 入力欄は必ず `Field` で囲み、受け取った `control` を展開します。複数の選択肢は `CheckboxGroup` か、`Fieldset` の中の `Radio`。
 - 入力欄は親の幅いっぱいに広がります。フォームは 2 列（`columnGap` は `--space-7`、`rowGap` は `--space-6`）、幅 768px 以下で 1 列にします。
 - 1 つの画面で primary の `Button` は 1 つを基本にし、キャンセルや補助は `secondary` にします。
 - アイコンは `Icon` の 18 個だけを使います。
-- 部品の一覧にないものも `window.Musiquel` にあります：`ButtonLink`、`DialogActions`、`Fieldset`（`legend`・`required`・`hint`・`error`・`layout`）、`RequiredMark`、`RecruitmentSummary`、`vars`（変数を JS から使う）。
+- 部品の一覧にないものも `window.Musiquel` にあります：`ButtonLink`、`DialogActions`、`RequiredMark`、`PathnameContext`（`AppSidebar` の選択中の項目を決める）、`vars`（変数を JS から使う）。
 - 一覧の表には `listTable` のクラスを使います：`scroll`（外側の div）、`table`、`headerCell`、`cell`、`firstCell`、`lastCell`、`message`（0 件のときの文）。
 - 選択肢の値と日本語の表示名は `INSTRUMENTS` と `instrumentLabels`、`MUSIC_GENRES` と `musicGenreLabels`、`GENERATIONS` と `generationLabels`、`GENDER_REQUIREMENTS` と `genderRequirementLabels` にあります。
 
