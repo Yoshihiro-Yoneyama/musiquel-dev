@@ -1,0 +1,74 @@
+{
+  "pkg": "musiquel-web",
+  "globalName": "Musiquel",
+  "shape": "storybook",
+  "buildCmd": "node .design-sync/lib-build/build.mjs",
+  "entry": "web/build/ds/index.js",
+  "cssEntry": "styles.css",
+  "tsconfig": "../../tsconfig.json",
+  "storybookStatic": ".design-sync/sb-reference",
+  "storybookConfigDir": "web/.storybook",
+  "titleMap": {
+    "Color": null
+  },
+  "storyImports": {
+    "shim": [
+      "web/src/entities/recruitment/index.ts"
+    ]
+  },
+  "overrides": {
+    "DateField": {
+      "cardMode": "column"
+    },
+    "Field": {
+      "cardMode": "column"
+    },
+    "MultiSelect": {
+      "cardMode": "column"
+    },
+    "SectionHeading": {
+      "cardMode": "column"
+    },
+    "Select": {
+      "cardMode": "column"
+    },
+    "TextInput": {
+      "cardMode": "column"
+    },
+    "RecruitmentCard": {
+      "cardMode": "column"
+    },
+    "RecruitmentSearchPanel": {
+      "cardMode": "column"
+    },
+    "PlayerProfileView": {
+      "cardMode": "column"
+    },
+    "TextArea": {
+      "cardMode": "column"
+    },
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Default"
+    }
+  },
+  "dtsPropsFor": {
+    "Button": "  children?: React.ReactNode;\n  /** 既定は primary */\n  variant?: \"primary\" | \"secondary\";\n  /** 既定は medium */\n  size?: \"small\" | \"medium\";\n  /** 指定しないときは size の字体（medium は DotGothic16、small は本文） */\n  font?: \"display\" | \"body\";\n  fullWidth?: boolean;\n  /** 文字の右に置くアイコン。画面を進めるボタンでは arrow-right を使う */\n  endIcon?: \"arrow-right-circle\" | \"arrow-right\" | \"calendar\" | \"chevron-down\" | \"chevron-left\" | \"chevron-right\" | \"chevron-up\" | \"close\" | \"filter\" | \"home\" | \"minus-circle\" | \"plus-circle\" | \"search\" | \"settings\" | \"song-artist\" | \"song-instrument\" | \"song-title\" | \"trash\";\n  /** 処理中。押せなくなり、処理中の見た目になる */\n  loading?: boolean;\n  disabled?: boolean;\n  /** 既定は button */\n  type?: \"button\" | \"submit\" | \"reset\";\n  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "Icon": "  name: \"arrow-right-circle\" | \"arrow-right\" | \"calendar\" | \"chevron-down\" | \"chevron-left\" | \"chevron-right\" | \"chevron-up\" | \"close\" | \"filter\" | \"home\" | \"minus-circle\" | \"plus-circle\" | \"search\" | \"settings\" | \"song-artist\" | \"song-instrument\" | \"song-title\" | \"trash\";\n  /** 一辺の大きさ（px）。既定は 24 */\n  size?: number;\n  /** 読み上げる名前。省略すると飾りとして扱い、読み上げない */\n  label?: string;\n  className?: string;",
+    "TextInput": "  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  /** 既定は large */\n  size?: \"small\" | \"large\";\n  placeholder?: string;\n  type?: string;\n  maxLength?: number;\n  name?: string;\n  value?: string;\n  defaultValue?: string;\n  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;\n  required?: boolean;\n  disabled?: boolean;\n  \"aria-label\"?: string;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "TextArea": "  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  placeholder?: string;\n  rows?: number;\n  maxLength?: number;\n  name?: string;\n  value?: string;\n  defaultValue?: string;\n  onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;\n  required?: boolean;\n  disabled?: boolean;\n  \"aria-label\"?: string;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "Select": "  /** 選択肢の <option> */\n  children?: React.ReactNode;\n  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  /** 既定は large */\n  size?: \"small\" | \"large\";\n  /** 未選択のときに表示する文字。値は空文字になり、選び直すことはできない */\n  placeholder?: string;\n  name?: string;\n  value?: string;\n  defaultValue?: string;\n  onChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void;\n  required?: boolean;\n  disabled?: boolean;\n  \"aria-label\"?: string;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "Checkbox": "  /** 右に置く文字。省略するときは aria-label を付ける */\n  label?: React.ReactNode;\n  name?: string;\n  value?: string;\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;\n  disabled?: boolean;\n  required?: boolean;\n  \"aria-label\"?: string;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "Radio": "  /** 右に置く文字。省略するときは aria-label を付ける */\n  label?: React.ReactNode;\n  name?: string;\n  value?: string;\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;\n  disabled?: boolean;\n  required?: boolean;\n  \"aria-label\"?: string;\n  id?: string;\n  className?: string;\n  style?: React.CSSProperties;",
+    "RecruitmentCard": "  recruitment: {\n    id: string;\n    ownerId: string;\n    /** 募集者がプロフィールを登録していなければ null */\n    ownerName: string | null;\n    name: string;\n    songTitle: string;\n    artist: string;\n    genres: (\"ROCK\" | \"J_POP\" | \"ANIME\" | \"JAZZ\" | \"CLASSIC\" | \"METAL\" | \"OTHER\")[];\n    ownerInstruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[];\n    parts: { instrument: \"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\"; approved: number; capacity: number }[];\n    requiredGenerations: (\"TEEN\" | \"TWENTIES\" | \"THIRTIES\" | \"FORTIES\" | \"FIFTIES\" | \"MORE_THAN_SIXTIES\")[];\n    requiredGenders: (\"MALE_ONLY\" | \"FEMALE_ONLY\" | \"OTHER\")[];\n    deadline: Date;\n    memo: string;\n    mine: boolean;\n    /** 自分が承認待ちか参加中の応募をしているか */\n    applied: boolean;\n  };\n  /** apply は応募の画面のカード。開いたままで、ボタンを出さない。既定は list */\n  variant?: \"list\" | \"apply\";\n  defaultOpen?: boolean;",
+    "RecruitedParts": "  parts: { instrument: \"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\"; approved: number; capacity: number }[];\n  markFilled?: boolean;\n  className?: string;",
+    "PlayerProfileView": "  profile: {\n    playerId: string;\n    name: string;\n    /** 生まれた年を公開していなければ null */\n    generation: \"TEEN\" | \"TWENTIES\" | \"THIRTIES\" | \"FORTIES\" | \"FIFTIES\" | \"MORE_THAN_SIXTIES\" | null;\n    instruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[];\n    introduction: string;\n    collabCount: number;\n  };",
+    "RecruitmentSearchPanel": "  initialCondition: { keyword: string; genres: (\"ROCK\" | \"J_POP\" | \"ANIME\" | \"JAZZ\" | \"CLASSIC\" | \"METAL\" | \"OTHER\")[]; instruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[]; generations: (\"TEEN\" | \"TWENTIES\" | \"THIRTIES\" | \"FORTIES\" | \"FIFTIES\" | \"MORE_THAN_SIXTIES\")[]; genders: (\"MALE_ONLY\" | \"FEMALE_ONLY\" | \"OTHER\")[] };\n  onSearch: (condition: { keyword: string; genres: (\"ROCK\" | \"J_POP\" | \"ANIME\" | \"JAZZ\" | \"CLASSIC\" | \"METAL\" | \"OTHER\")[]; instruments: (\"VOCAL\" | \"GUITAR\" | \"ELECTRIC_BASE\" | \"DRUM\" | \"KEY_BOARD\" | \"PIANO\" | \"VIOLIN\" | \"OTHER\")[]; generations: (\"TEEN\" | \"TWENTIES\" | \"THIRTIES\" | \"FORTIES\" | \"FIFTIES\" | \"MORE_THAN_SIXTIES\")[]; genders: (\"MALE_ONLY\" | \"FEMALE_ONLY\" | \"OTHER\")[] }) => void;",
+    "Field": "  label: string;\n  /** ラベルを画面に出さず、読み上げだけに使う（見出しがラベルを兼ねるときなど） */\n  labelHidden?: boolean;\n  required?: boolean;\n  hint?: string;\n  error?: string;\n  /** 受け取った属性を入力欄にそのまま展開する */\n  children: (control: { id: string; \"aria-describedby\"?: string; \"aria-invalid\"?: true; required?: boolean }) => React.ReactNode;",
+    "Calendar": "  /** YYYY-MM-DD */\n  value?: string;\n  onSelect: (date: string) => void;\n  /** YYYY-MM-DD */\n  min?: string;\n  /** Esc を押したとき */\n  onCancel?: () => void;\n  autoFocus?: boolean;\n  \"aria-label\"?: string;",
+    "CheckboxGroup": "  /** フォーム送信時の name。選択した値は FormData.getAll(name) で取り出す */\n  name: string;\n  legend: string;\n  options: readonly { value: string; label: string }[];\n  defaultValues?: readonly string[];\n  required?: boolean;\n  hint?: string;\n  error?: string;\n  layout?: \"stacked\" | \"inline\";\n  columns?: 2 | 3;",
+    "MultiSelect": "  /** フォーム送信時の name。選んだ値は FormData.getAll(name) で取り出す */\n  name: string;\n  options: readonly { value: string; label: string }[];\n  defaultValues?: readonly string[];\n  placeholder?: string;\n  disabled?: boolean;\n  /** 既定は dark */\n  tone?: \"dark\" | \"light\";\n  /** 既定は large */\n  size?: \"small\" | \"large\";\n  /** 選んだタグを置く場所。既定は inside */\n  tagPlacement?: \"inside\" | \"below\";\n  id?: string;\n  required?: boolean;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: true;"
+  },
+  "docsDir": "../../../.design-sync/docs",
+  "readmeHeader": ".design-sync/conventions.md"
+}
