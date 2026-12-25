@@ -43,7 +43,7 @@ dependencies {
   jooqGenerator("org.postgresql:postgresql:42.7.15")
   // Arrow Kt
   implementation("io.arrow-kt:arrow-core:2.4.0")
-  implementation("io.arrow-kt:arrow-fx-coroutines:2.3.0.1")
+  implementation("io.arrow-kt:arrow-fx-coroutines:2.4.0")
   // test
   // Spring Boot 4 では技術ごとのテスト用スターターを使う (いずれも spring-boot-starter-test を含む)
   testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")
