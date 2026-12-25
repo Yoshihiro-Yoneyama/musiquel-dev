@@ -23,6 +23,10 @@ updates:
         patterns:
           - "org.jetbrains.kotlin:*"
           - "org.jetbrains.kotlin.*"
+      # arrow-core と arrow-fx-coroutines なども、同じ版で揃える必要があり隣接行にあるため、同じ理由でまとめる
+      arrow:
+        patterns:
+          - "io.arrow-kt:*"
   - package-ecosystem: "npm"
     directory: "/web"
     schedule:
