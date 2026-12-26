@@ -120,6 +120,81 @@ class FirebaseLoginFlowTest : DatabaseTest() {
   }
 
   @Test
+  fun 公開プロフィールはログインなしでも見られ世代はログインした人にだけ返す() {
+    val session = login()
+    client
+      .put()
+      .uri("/api/me/profile")
+      .cookie("SESSION", session.cookie)
+      .header(session.csrfHeader, session.csrfToken)
+      .contentType(MediaType.APPLICATION_JSON)
+      .bodyValue(
+        mapOf(
+          "name" to "よしひろ",
+          "birthYear" to 1995,
+          "birthYearPublic" to true,
+          "instruments" to listOf("DRUM"),
+          "introduction" to "",
+        ),
+      ).exchange()
+      .expectStatus()
+      .isNoContent
+    val me =
+      client
+        .get()
+        .uri("/api/me")
+        .cookie("SESSION", session.cookie)
+        .exchange()
+        .expectBody(Map::class.java)
+        .returnResult()
+        .responseBody!!
+    val path = "/api/players/${me["playerId"]}"
+
+    client
+      .get()
+      .uri(path)
+      .exchange()
+      .expectStatus()
+      .isOk
+      .expectBody()
+      .jsonPath("$.name")
+      .isEqualTo("よしひろ")
+      .jsonPath("$.generation")
+      .isEmpty
+    client
+      .get()
+      .uri(path)
+      .cookie("SESSION", session.cookie)
+      .exchange()
+      .expectStatus()
+      .isOk
+      .expectBody()
+      .jsonPath("$.generation")
+      .isNotEmpty
+  }
+
+  @Test
+  fun 公開プロフィールのほかはログインなしでは401のまま() {
+    val id = UUID.randomUUID()
+    listOf(
+      "/api/recruitments",
+      "/api/recruitments/$id",
+      "/api/recruitments/$id/applications",
+      "/api/me/applications",
+      "/api/me/recruitments",
+      "/api/players",
+      "/api/players/$id/anything",
+    ).forEach { path ->
+      client
+        .get()
+        .uri(path)
+        .exchange()
+        .expectStatus()
+        .isUnauthorized
+    }
+  }
+
+  @Test
   fun 楽器を選ばないプロフィールは400になる() {
     val session = login()
     client

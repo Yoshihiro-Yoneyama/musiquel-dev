@@ -74,6 +74,7 @@ class SecurityConfig {
       .authorizeExchange { auth ->
         auth.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
         auth.matchers(loginPath).permitAll()
+        auth.pathMatchers(HttpMethod.GET, *GET_PATHS_OPEN_WITHOUT_LOGIN).permitAll()
         auth.anyExchange().authenticated()
       }.httpBasic { it.disable() }
       .formLogin { it.disable() }
@@ -102,5 +103,8 @@ class SecurityConfig {
 
   companion object {
     const val FIREBASE_LOGIN_PATH = "/api/auth/firebase"
+
+    /** ログインしていない人にも返す。足すときは、だれに見せてもよい項目だけを返すことを確かめる */
+    private val GET_PATHS_OPEN_WITHOUT_LOGIN = arrayOf("/api/players/{playerId}")
   }
 }

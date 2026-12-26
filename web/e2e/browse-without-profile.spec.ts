@@ -87,15 +87,11 @@ test("プロフィールがないまま募集を作ろうとすると api が断
   await expect(page.getByText("募集を作成しました！")).toBeVisible();
 });
 
-test("プロフィールがないと、ホームのほかの画面は URL で開いてもメニューから移っても登録の画面になる", async ({ page }) => {
+test("プロフィールがないと、ホームと公開プロフィールのほかの画面は URL で開いてもメニューから移っても登録の画面になる", async ({ page }) => {
   await loginWithGoogle(page, uniqueEmail());
 
   await page.goto("/recruitments/mine");
   await expectRegistrationReturningTo(page, "/recruitments/mine");
-
-  const playerPath = `/players/${crypto.randomUUID()}`;
-  await page.goto(playerPath);
-  await expectRegistrationReturningTo(page, playerPath);
 
   await page.goto("/");
   await page.getByRole("link", { name: "参加バンド一覧" }).click();

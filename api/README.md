@@ -32,7 +32,7 @@ cd api && SERVER_PORT=34962 ./gradlew bootRun --args='--spring.profiles.active=l
 | POST | `/api/auth/firebase` | 不要 | Firebase Authentication でのログイン。ボディは `{ idToken }`（Firebase の ID トークン）。トークンを確かめ、Firebase の利用者 ID に結びつく player でセッションを作る（初めてなら player を作る）。成功すると CSRF トークン `{ headerName, token }` を返す。失敗は 401 |
 | POST | `/api/logout` | 必要 | ログアウト（セッションを破棄） |
 | GET | `/api/me` | 必要 | ログイン中の利用者（`{ playerId, profile }`）。プロフィールを登録していなければ `profile` は `null` |
-| GET | `/api/players/{id}` | 必要 | 利用者の公開プロフィール（`{ playerId, name, generation, instruments, introduction, collabCount }`）。`generation` は生まれた年を公開していなければ `null`、`collabCount` は承認された応募の数（自分の募集は数えない）。生まれた年そのものは返さない。プロフィールを登録していなければ 404 |
+| GET | `/api/players/{id}` | 不要 | 利用者の公開プロフィール（`{ playerId, name, generation, instruments, introduction, collabCount }`）。`generation` は生まれた年を公開していないか、ログインしていない人が見るときは `null`、`collabCount` は承認された応募の数（自分の募集は数えない）。生まれた年そのものは返さない。プロフィールを登録していなければ 404 |
 | PUT | `/api/me/profile` | 必要 | プロフィールを登録する（登録済みなら書き換える）。ボディは `{ name, birthYear, birthYearPublic, instruments, introduction }`。名前は 1〜20 文字、生まれた年は 1900 年から今年まで、楽器は 1 つ以上、自己紹介は 500 文字まで。合わなければ 400 |
 | POST | `/api/recruitments` | 必要 | 募集を作成し、`{ id }` を返す。オーナーはログイン中のプレイヤー。失敗は何も保存せず、プロフィールを登録していなければ 403 `{ error: "PROFILE_REQUIRED" }`、締切が今より後でなければ 400 `DEADLINE_PASSED`、コラボ名が空か空白だけか 100 文字を超える・募集する楽器がない・楽器ごとの人数が 1〜99 の外なら 400 `INVALID_RECRUITMENT`。曲名・アーティスト名・ジャンルがどれもない、曲名が 500 文字・アーティスト名が 100 文字・自由入力欄が 2000 文字を超える、人数が整数でない（小数や文字列）、同じ楽器が重なるときは、ボディのない 400。コラボ名・曲名・アーティスト名・自由入力欄は前後の空白を除いて保存し、文字数も除いたあとで数える |
 | GET | `/api/recruitments` | 必要 | 募集中で締め切り前の募集を、締切日の近い順に 20 件ずつ返す（`{ items, nextCursor }`）。絞り込みは `keyword`（コラボ名・曲名・アーティスト名の部分一致）、`genres`・`instruments`・`generations`・`genders`（同じ名前を複数渡すと、どれかが一致）。`instruments` は、参加人数が募集人数に届いていないパートだけを一致とみなす。年齢と性別は、指定していない募集も含める。続きは `nextCursor` を `cursor` に渡す。`ownerId` は募集者の ID、`ownerName` は募集者のプロフィールの名前（登録していなければ `null`）、`mine` は自分の募集か、`applied` は自分が承認待ちか参加中の応募をしているか。`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数） |
@@ -46,7 +46,7 @@ cd api && SERVER_PORT=34962 ./gradlew bootRun --args='--spring.profiles.active=l
 | GET | `/api/me/recruitments` | 必要 | 自分の募集（締まったものも含む）を締め切り日の新しい順に返す（`{ items }`）。`status` は `OPEN`・`CLOSE`、`parts` は楽器ごとの `{ instrument, approved, capacity }`（参加人数と募集人数）、`pendingCount` は承認待ちの件数 |
 
 - API のパスは `/api` で始めます
-- 未認証のリクエストは 401 を返します
+- 未認証のリクエストは 401 を返します。ログインなしで使えるパスは `SecurityConfig` に並べたものだけです
 - CORS は web（`http://localhost:34963`）からのリクエストだけを許可しています（`WebConfig`）
 
 ### 認証の流れ

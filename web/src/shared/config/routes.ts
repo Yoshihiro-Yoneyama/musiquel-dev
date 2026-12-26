@@ -12,6 +12,13 @@ export const routes = {
   playerProfile: (playerId: string) => `/players/${playerId}`,
 } as const;
 
+/** ログインしていない人にも開く画面。ここにない画面は、proxy がログイン画面へ移す */
+const patternsOpenWithoutLogin: readonly RegExp[] = [/^\/players\/[^/]+$/];
+
+export function isOpenWithoutLogin(pathname: string): boolean {
+  return patternsOpenWithoutLogin.some((pattern) => pattern.test(pathname));
+}
+
 export const pathnamesOpenWithoutProfile: ReadonlySet<string> = new Set([routes.home]);
 
 const IN_APP_ORIGIN = "https://in-app.invalid";
