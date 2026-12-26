@@ -58,7 +58,7 @@ flowchart LR
 | レイヤー | スライス | 内容 |
 |---|---|---|
 | pages | `home` / `login` / `register-profile` / `create-recruitment` / `confirm-recruitment` / `apply-recruitment` / `my-applications` / `my-recruitments` / `recruitment-applicants` / `player-profile` | 各画面。ログインのフォームと API 呼び出しは login 画面でしか使わないので `pages/login` に置いている。承認・お断りの API と確認のポップアップも、応募者一覧でしか使わないので `pages/recruitment-applicants` に置いている |
-| widgets | `app-sidebar` | ログイン後の画面のサイドメニュー（ログアウトを含む） |
+| widgets | `app-sidebar` | ログイン後の画面のサイドメニュー（ログアウトを含む）と、ログインしていない人のサイドメニュー |
 | features | `create-recruitment` / `save-profile` | 募集の入力・確認・作成（入力画面と確認画面の 2 つで使う）、プロフィールの入力と保存（登録の画面とサイドメニューの 2 つで使う） |
 | entities | `recruitment` / `player` | 募集の型・列挙値と表示名・作成と読み取りの API・内容とパートごとの人数の表示、ログイン中の利用者とプロフィールの API、ほかの利用者の公開プロフィールの API |
 | shared | `api` / `config` / `lib` / `ui` | HTTP クライアントと CSRF トークン、URL と環境変数、日付やフォームの補助関数、UI キットとテーマ |
@@ -162,7 +162,7 @@ sequenceDiagram
   B->>B: トークンを Cookie msq_csrf に保存（web のオリジン）
 
   B->>P: 画面を開く（Cookie: msq_csrf）
-  P-->>B: msq_csrf がなければ /login へリダイレクト
+  P-->>B: msq_csrf がなければ /login へリダイレクト（ログインなしで開ける画面を除く）
   B->>A: GET /api/me（ProfileGate）
   A-->>B: { playerId, profile }
   B->>B: profile が null で、ホーム以外なら /profile/register?next=<開こうとした画面> へ（ProfileGate）
@@ -176,4 +176,5 @@ sequenceDiagram
 2. web はこのトークンを Cookie（`msq_csrf`）に保存し、POST などのリクエストのヘッダーに付ける
 3. proxy はこの Cookie の有無でログイン済みかどうかを判定し、未ログインならログイン画面へ移動させる。proxy はセッションの有効性までは確認しない
 4. ログイン後の画面（`(main)` のレイアウト）は、`ProfileGate` が画面を移るたびに `GET /api/me` を見て、プロフィールを登録していなければ `/profile/register?next=<開こうとした画面>` へ移す。登録が済むと、`next` がこのサイトの中のパスのとき（`@/shared/config` の `toInAppPath`）だけその画面へ戻し、そうでなければホームへ移す。ホーム（募集の一覧と詳細）だけは、プロフィールがなくても開ける（`@/shared/config` の `pathnamesOpenWithoutProfile`）。応募と募集の作成は API も、プロフィールがなければ 403 `PROFILE_REQUIRED` で断る。このとき画面は、登録の画面へのリンクを出す
-5. API が 401 を返したら、`request()`（`@/shared/api`）が Cookie を消して `UnauthorizedError` を投げる。ログイン画面への移動は、エラーを受け取った画面側で行う。ログアウト時も Cookie を消す
+5. 公開プロフィール（`/players/<ID>`）は、ログインしていない人も開ける。このような画面は `@/shared/config` の `isOpenWithoutLogin` に並べ、`app/(public)` に置く。`(public)` のレイアウトは、ログインしていない人とセッションが切れた人には `GuestSidebar` を、ほかの人には `AppSidebar` を出し、画面は移さない。API の側は `SecurityConfig` で開ける
+6. API が 401 を返したら、`request()`（`@/shared/api`）が Cookie を消して `UnauthorizedError` を投げる。ログイン画面への移動は、エラーを受け取った画面側で行う。ログアウト時も Cookie を消す

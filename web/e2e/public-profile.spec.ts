@@ -71,3 +71,33 @@ test("プロフィールがない利用者や、形の正しくない ID の画�
     await expect(page.getByText("このプロフィールは見つかりませんでした。")).toBeVisible();
   }
 });
+
+test("ログインしていない人も公開プロフィールを開け、年代は出ず、スマホの幅でも横にはみ出さない", async ({ page, browser }) => {
+  await loginWithGoogle(page, uniqueEmail());
+  await registerProfile(page, "だれでも見られる利用者", { instrumentLabels: ["ギター"], introduction: "ギターを弾きます。" });
+  const [me] = await Promise.all([
+    page.waitForResponse((response) => new URL(response.url()).pathname === "/api/me" && response.ok()),
+    page.getByRole("button", { name: "プロフィール", exact: true }).click(),
+  ]);
+  const { playerId } = await me.json();
+
+  const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await guest.goto(`/players/${playerId}`);
+  await expectProfile(guest, "だれでも見られる利用者", ["ギター"], "ギターを弾きます。", 0);
+  await expect(guest.getByText(/^\d+代/)).toHaveCount(0);
+  await expect(guest.getByRole("button", { name: "ログアウト" })).toHaveCount(0);
+  expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await guest.getByRole("link", { name: "ログイン・登録" }).click();
+  await expect(guest).toHaveURL(/\/login$/);
+  await guest.context().close();
+});
+
+test("セッションが切れた人には、公開プロフィールをログインしていない人の画面で出す", async ({ page, context }) => {
+  await loginAsNewPlayer(page);
+  await context.clearCookies({ name: "SESSION" });
+  const id = crypto.randomUUID();
+  await page.goto(`/players/${id}`);
+  await expect(page.getByRole("link", { name: "ログイン・登録" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/players/${id}$`));
+});

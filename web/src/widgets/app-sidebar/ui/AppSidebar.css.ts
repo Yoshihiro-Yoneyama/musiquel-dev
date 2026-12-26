@@ -34,6 +34,13 @@ export const brand = style({
   },
 });
 
+export const guestNote = style({
+  margin: `0 0 ${vars.space["5"]}`,
+  fontSize: vars.font.size14,
+  lineHeight: "21px",
+  color: vars.color.text,
+});
+
 export const actions = style({ display: "flex", flexDirection: "column", gap: vars.space["4"], marginBottom: vars.space["6"] });
 
 /** Figma の 2.88px = 18% */

@@ -6,11 +6,14 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import java.security.Principal
 import java.util.UUID
 
 @RestController
 class PublicProfileController(private val queryService: PublicProfileQueryService) {
   @GetMapping("/api/players/{playerId}")
-  fun find(@PathVariable playerId: UUID): ResponseEntity<PublicProfile> =
-    queryService.find(playerId)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+  fun find(@PathVariable playerId: UUID, principal: Principal?): ResponseEntity<PublicProfile> {
+    val profile = queryService.find(playerId) ?: return ResponseEntity.notFound().build()
+    return ResponseEntity.ok(if (principal == null) profile.copy(generation = null) else profile)
+  }
 }
