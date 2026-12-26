@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/shared/ui/page-title";
+import { LegalLinks } from "@/widgets/legal-links";
 import { GoogleLoginButton } from "./GoogleLoginButton";
 import * as styles from "./LoginPage.css";
 
@@ -13,6 +14,7 @@ export function LoginPage() {
         <p className={styles.logo}>Musiquel</p>
         <PageTitle>ログイン</PageTitle>
         <GoogleLoginButton />
+        <LegalLinks centered />
       </div>
     </main>
   );

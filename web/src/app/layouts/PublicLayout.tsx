@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { CSRF_COOKIE_NAME } from "@/shared/api";
+import { LegalLinks } from "@/widgets/legal-links";
 import * as styles from "./MainLayout.css";
 import { ViewerSidebar } from "./ViewerSidebar";
 
@@ -10,7 +11,10 @@ export async function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.root}>
       <ViewerSidebar hasCsrfCookieOnServer={hasCsrfCookie} />
-      <main className={styles.main}>{children}</main>
+      <div className={styles.content}>
+        <main className={styles.main}>{children}</main>
+        <LegalLinks />
+      </div>
     </div>
   );
 }

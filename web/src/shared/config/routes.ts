@@ -10,10 +10,13 @@ export const routes = {
   applyRecruitment: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/apply`,
   recruitmentApplicants: (recruitmentId: string) => `/collab/recruitment/${recruitmentId}/applicants`,
   playerProfile: (playerId: string) => `/players/${playerId}`,
+  terms: "/terms",
+  privacy: "/privacy",
+  contact: "/contact",
 } as const;
 
 /** ログインしていない人にも開く画面。ここにない画面は、proxy がログイン画面へ移す */
-const patternsOpenWithoutLogin: readonly RegExp[] = [/^\/players\/[^/]+$/];
+const patternsOpenWithoutLogin: readonly RegExp[] = [/^\/players\/[^/]+$/, /^\/(terms|privacy|contact)$/];
 
 export function isOpenWithoutLogin(pathname: string): boolean {
   return patternsOpenWithoutLogin.some((pattern) => pattern.test(pathname));

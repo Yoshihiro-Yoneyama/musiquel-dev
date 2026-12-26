@@ -13,7 +13,13 @@ export const root = style({
   },
 });
 
-export const main = style({
+export const content = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: vars.space["7"],
   flex: 1,
   minWidth: 0,
+  alignSelf: "stretch",
 });
+
+export const main = style({ flex: 1 });
