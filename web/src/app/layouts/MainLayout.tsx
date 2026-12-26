@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppSidebar } from "@/widgets/app-sidebar";
+import { LegalLinks } from "@/widgets/legal-links";
 import * as styles from "./MainLayout.css";
 import { ProfileGate } from "./ProfileGate";
 
@@ -9,7 +10,10 @@ export function MainLayout({ children }: { children: ReactNode }) {
     <ProfileGate>
       <div className={styles.root}>
         <AppSidebar />
-        <main className={styles.main}>{children}</main>
+        <div className={styles.content}>
+          <main className={styles.main}>{children}</main>
+          <LegalLinks />
+        </div>
       </div>
     </ProfileGate>
   );
